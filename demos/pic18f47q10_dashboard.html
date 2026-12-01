@@ -719,17 +719,6 @@ function renderGlcdBuffer() {
     fbPrint5x7(61, 26, 'MICROCONT.');
     fbPrint5x7(59, 37, 'PIC18F47Q10');
     fbPrint5x7(61, 48, 'TERMOMETRO');
-  } else if (state.showingSplash === 2) {
-    fbRect(0, 0, 128, 64);
-    let t = (state.splashTitle || 'MICROCONTROLADORES').slice(0, 20);
-    let tw = t.length > 0 ? (t.length * 6 - 1) : 0;
-    let tx = tw < 128 ? Math.floor((128 - tw) / 2) : 2;
-    fbPrint5x7(tx, 2, t);
-    fbHLine(3, 10, 122);
-    const ys = [13, 29, 45];
-    for (let i = 0; i < 3; i++) {
-      fbPrintWrapped3x5(ys[i], state.members[i] || '');
-    }
   } else {
     let { ymin, ystep, ymax } = getVerticalScale();
     if (state.sensorOk) {
@@ -1023,8 +1012,7 @@ function handleIncomingJsonLine(rawLine) {
       if (!syncingBuffer) {
         state.showingSplash = 1;
         refreshAll();
-        setTimeout(() => { if (state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
-        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 3000);
+        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 1500);
       }
     } else if (msg.type === 'zoom') {
       if (typeof msg.vz === 'number') state.vZoom = msg.vz & 3;
@@ -1153,8 +1141,7 @@ document.getElementById('btnSyncRam').addEventListener('click', () => {
   if (state.mode === 'sim') {
     state.showingSplash = 1;
     refreshAll();
-    setTimeout(() => { if (state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
-        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 3000);
+        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 1500);
   } else sendCommandToPic('R');
 });
 
@@ -1218,16 +1205,15 @@ document.getElementById('simSpeed').addEventListener('change', () => {
 window.addEventListener('resize', renderHiResChart);
 
 applyDisplayProfile();
-logUart('INFO', 'Mostrando bienvenida de 3.0 s (Logo + Curso + Integrantes)...');
+logUart('INFO', 'Mostrando bienvenida de 1.5 s (Logo UPC)...');
 refreshAll();
-setTimeout(() => { if (state.mode === 'sim' && state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
 setTimeout(() => {
   if (state.mode === 'sim') {
     state.showingSplash = 0;
     simTickSample();
     startSimulator();
   }
-}, 3000);
+}, 1500);
 </script>
 </body>
 </html>

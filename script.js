@@ -156,14 +156,14 @@ const PROJECTS = [
     categories: ["embebidos"],
     summary:
       "Vista dual GLCD KS0108 + Telemetría Web en PIC18F47Q10 @ 32 MHz (DS18B20 12-bit, UART/JSON), proyectos con PIC18F57Q43, firmware comercial en Assembler (MPLAB X) y placa GRU (Teensy 4.1).",
-    tags: ["PIC18F47Q10 / Q43", "GLCD KS0108", "Assembler", "MPLAB X", "Teensy 4.1 (GRU)", "Osciloscopio"],
+    tags: ["PIC18F47Q10 / Q43", "GLCD KS0108", "Assembler", "MPLAB X", "Teensy 4.1 (GRU)", "UART/JSON"],
     images: [
       "assets/img/dashboard_pic_glcd.jpg",
       "assets/img/embedded_pic_display.jpg"
     ],
     details: [
       "Termómetro con Histograma y Gemelo Digital (PIC18F47Q10 @ 32 MHz): Firmware en C/MPLAB X con display gráfico Samsung KS0108 (128×64), sensor 1-Wire DS18B20 (12-bit), interrupciones INT0/INT1 y enlace serie UART 9600 8N1 hacia dashboard web en tiempo real.",
-      "Proyectos con PIC18F57Q43 (multiplexación de display 7 segmentos) y plataforma comercial en Assembler (MPLAB X) para sensado de humedad en cultivos, validados con osciloscopio, multímetro, pinza amperimétrica y generador de señales.",
+      "Proyectos con PIC18F57Q43 (multiplexación de display 7 segmentos) y plataforma comercial en Assembler (MPLAB X) para sensado de humedad en cultivos.",
       "Placa Propietaria GRU (Sep 2026 – Presente): Coordinación del desarrollo en Fusion 360 / Eagle basada en Teensy 4.1 para la Liga Nacional de Robótica, reduciendo el costo unitario de +S/ 300 a USD $10 (>85% de ahorro)."
     ]
   }
