@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIC18F47Q10 / 46K22 — Monitor Dual 12864B (ST7920) &amp; KS0108 + DS18B20</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --panel: #111827;
+    --panel-alt: #172133;
+    --border: #25344d;
+    --text: #e8effa;
+    --muted: #8ea1bd;
+    --accent: #38bdf8;
+    --accent-green: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #111d33 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 16px 20px 30px;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .brand h1 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mcu-pill {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  .brand p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, select {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover, select:hover { border-color: var(--accent); background: #1e2c44; }
+  button.primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  button.primary:hover { background: #0369a1; }
+  button.active-sim {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: var(--accent-green);
+    color: #86efac;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    background: rgba(143, 161, 184, 0.12);
+    border: 1px solid var(--border);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+  .dot.live { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+
+  /* Panel desplegable de pines */
+  .pinout-drawer {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .pinout-drawer.open { display: block; }
+  .pinout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .pin-box {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.79rem;
+  }
+  .pin-box h3 {
+    font-size: 0.82rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .pin-box ul { list-style: none; }
+  .pin-box li { padding: 2px 0; color: var(--muted); }
+  .pin-box li strong { color: var(--text); }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .label {
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+  .kpi .val {
+    font-size: 1.32rem;
+    font-weight: 700;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .dual-grid {
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .dual-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-header h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .card-header span {
+    font-size: 0.77rem;
+    color: var(--muted);
+  }
+
+  /* Bezel del GLCD 128x64 */
+  .glcd-bezel {
+    background: #1a2230;
+    border: 3px solid #2f3f57;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7);
+  }
+  #glcdCanvas {
+    width: 512px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.5);
+  }
+  .bezel-leds {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .led-group { display: inline-flex; align-items: center; gap: 10px; }
+  .led {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #334155;
+    margin-right: 4px;
+    transition: background 0.1s;
+  }
+  .led.rx-on { background: #22c55e; box-shadow: 0 0 7px #22c55e; }
+  .led.tx-on { background: #f59e0b; box-shadow: 0 0 7px #f59e0b; }
+
+  .hw-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .hw-buttons-row3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .hw-buttons button, .hw-buttons-row3 button {
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.79rem;
+  }
+
+  .sim-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .sim-box h3 {
+    font-size: 0.81rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.79rem;
+    color: var(--muted);
+  }
+
+  /* Grafica Analitica Derecha */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 372px;
+    background: #0c131f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #hiResCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #chartTooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(8, 12, 20, 0.95);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 0.76rem;
+    color: var(--text);
+    display: none;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .log-card { margin-top: 16px; }
+  #uartLog {
+    background: #070b11;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    height: 130px;
+    overflow-y: auto;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 0.76rem;
+    color: #93c5fd;
+  }
+  .log-rx { color: #86efac; }
+  .log-tx { color: #fcd34d; }
+  .log-info { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>
+      Monitor Dual GLCD 128×64 + Telemetría Web
+      <span id="mcuPill" class="mcu-pill">PIC18F47Q10 @ 32 MHz</span>
+    </h1>
+    <p>Display 12864B (ST7920 Físico) / LGM12641BS1R (KS0108 Proteus) · DS18B20 (RE0, 12-bit) · INT0/INT1 · UART 9600 8N1</p>
+  </div>
+  <div class="toolbar">
+    <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Gemelo Digital</span></span>
+    <select id="displayProfile" title="Perfil de display">
+      <option value="st7920">Físico: 12864B (ST7920)</option>
+      <option value="ks0108">Proteus: LGM12641BS1R (KS0108)</option>
+    </select>
+    <button id="btnSerial" class="primary">Conectar COM</button>
+    <button id="btnBridge">Puente (:8080)</button>
+    <button id="btnSimToggle" class="active-sim">Simulador ON</button>
+    <button id="btnPinout">Pines 12864B / Proteus</button>
+    <button id="btnCsv">CSV</button>
+  </div>
+</header>
+
+<!-- REFERENCIA RAPIDA DE PINES (ACTUALIZADA SIN POTENCIOMETRO) -->
+<section id="pinoutDrawer" class="pinout-drawer">
+  <div class="card-header" style="margin-bottom:4px;">
+    <h2>Referencia Rápida de Conexiones (12864B Físico sin potenciómetro &amp; Proteus)</h2>
+    <span>Compilar en MPLAB X + XC8 (estándar C99)</span>
+  </div>
+  <div class="pinout-grid">
+    <div class="pin-box">
+      <h3>Display Físico 12864B (ST7920 — main_fisico_12864B.c)</h3>
+      <ul>
+        <li><strong>DB0–DB7 (7–14)</strong> → RD0–RD7 · <strong>PSB (15)</strong> → +5V</li>
+        <li><strong>RS (4)</strong> → RC0 · <strong>R/W (5)</strong> → RC1 · <strong>E (6)</strong> → RC2 · <strong>RST (17)</strong> → RC5</li>
+        <li><strong>V0 (3) y VOUT (18)</strong> → Sin conectar (sin potenciómetro)</li>
+        <li><strong>BLA (19)</strong> → +5V (220 Ω) · <strong>BLK (20)</strong> → GND</li>
+      </ul>
+    </div>
+    <div class="pin-box">
+      <h3>Proteus LGM12641BS1R (KS0108 — main_proteus_KS0108.c)</h3>
+      <ul>
+        <li><strong>D0–D7</strong> → RD0–RD7 · <strong>RS</strong> → RC0 · <strong>R/W</strong> → RC1 · <strong>E</strong> → RC2</li>
+        <li><strong>CS1</strong> → RC3 · <strong>CS2</strong> → RC4 · <strong>RST</strong> → RC5 (CS activos en ALTO)</li>
+        <li><strong>COMPIM (9600 8N1)</strong> → RC6→TXD, RC7→RXD (conexión directa)</li>
+        <li><strong>PIC en Proteus 8.13:</strong> usar PIC18F46K22 (autodetectado)</li>
+      </ul>
+    </div>
+    <div class="pin-box">
+      <h3>Botones e Interrupciones + Sensor DS18B20</h3>
+      <ul>
+        <li><strong>BTN0 (Zoom Vertical)</strong> → RB0 / INT0 (Pin 33) a GND</li>
+        <li><strong>BTN1 (Zoom Horizontal)</strong> → RB1 / INT1 (Pin 34) a GND</li>
+        <li><strong>RST (Reset)</strong> → RE3 / MCLR (Pin 1) a GND + 10 kΩ a +5V</li>
+        <li><strong>DS18B20 DQ</strong> → RE0 (Pin 8) + pull-up 4.7 kΩ a +5V</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="kpi-row">
+  <div class="kpi">
+    <div class="label">Temperatura Actual (12-bit)</div>
+    <div class="val" id="kpiTemp">27.50 °C</div>
+    <div class="sub" id="kpiRaw">Raw Q4: 440 (0x01B8) · Δ = 0.0625 °C</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Estadísticas de Sesión</div>
+    <div class="val" id="kpiMinMax">27.50 / 27.50 °C</div>
+    <div class="sub" id="kpiAvg">Promedio: 27.50 °C · Muestras: 0</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Escala Vertical (BTN0 / RB0)</div>
+    <div class="val" id="kpiVScale">0 °C a 50 °C</div>
+    <div class="sub" id="kpiVStep">Nivel V0 · Paso: 10 °C/div</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Escala Horizontal (BTN1 / RB1)</div>
+    <div class="val" id="kpiHScale">4 px / muestra</div>
+    <div class="sub" id="kpiHWin">Nivel H2 · Ventana GLCD: 75 s</div>
+  </div>
+</section>
+
+<main class="dual-grid">
+  <!-- LADO IZQUIERDO: ESPEJO PIXEL-EXACTO 128x64 -->
+  <section class="card">
+    <div class="card-header">
+      <h2 id="glcdTitle">Lado 1: Espejo Display 12864B — ST7920 (128×64 px)</h2>
+      <span id="glcdModeLabel">ST7920 GDRAM · PSB=+5V · Sin pot. V0</span>
+    </div>
+
+    <div class="glcd-bezel">
+      <canvas id="glcdCanvas" width="512" height="256"></canvas>
+      <div class="bezel-leds">
+        <span id="bezelSpec">128×64 Monocromo · Paralelo 8-bit</span>
+        <span class="led-group">
+          <span><i id="ledRx" class="led"></i>RX</span>
+          <span><i id="ledTx" class="led"></i>TX</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hw-buttons">
+      <button id="btnZoomV" title="Equivalente a presionar BTN0 (RB0/INT0)">
+        🔍 BTN0 (RB0): Zoom Vertical
+      </button>
+      <button id="btnZoomH" title="Equivalente a presionar BTN1 (RB1/INT1)">
+        ↔️ BTN1 (RB1): Zoom Horizontal
+      </button>
+    </div>
+    <div class="hw-buttons-row3">
+      <button id="btnResetZoom" title="Envía 'Z' para restablecer V0 y H2">
+        🎯 Reset Zoom ('Z')
+      </button>
+      <button id="btnForceSample" title="Envía 'F' para muestrear de inmediato">
+        ⚡ Lectura ('F')
+      </button>
+      <button id="btnSyncRam" title="Envía 'R' para sincronizar historial RAM">
+        🔄 Sync ('R') / Splash
+      </button>
+    </div>
+
+    <div class="sim-box">
+      <h3>Simulador DS18B20 (Gemelo Digital sin hardware conectado)</h3>
+      <div class="slider-row">
+        <span style="font-size:0.8rem;min-width:52px;">Sensor:</span>
+        <input type="range" id="simTempSlider" min="-15" max="85" step="0.0625" value="27.5">
+        <strong id="simTempVal" style="min-width:74px;text-align:right;font-size:0.86rem;">27.50 °C</strong>
+      </div>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="simWave" checked> Oscilación suave</label>
+        <select id="lcdTheme" title="Color del display">
+          <option value="blue" selected>Azul 12864B</option>
+          <option value="green">Verde Clásico</option>
+          <option value="amber">Ámbar</option>
+        </select>
+        <select id="simSpeed" style="margin-left:auto;">
+          <option value="3000" selected>3 s (Real)</option>
+          <option value="1000">1 s (Demo)</option>
+          <option value="400">0.4 s (Turbo)</option>
+        </select>
+        <button id="btnClearHist">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LADO DERECHO: GRAFICA ANALITICA DE ALTA RESOLUCION -->
+  <section class="card">
+    <div class="card-header">
+      <h2>Lado 2: Gráfica Analítica Web de Alta Resolución (12-bit)</h2>
+      <span>Sincronizada en tiempo real con la ventana del display 128×64</span>
+    </div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <canvas id="hiResCanvas"></canvas>
+      <div id="chartTooltip"></div>
+    </div>
+
+    <div class="legend-bar">
+      <span class="legend-item"><i class="swatch" style="background:#38bdf8;"></i> Curva DS18B20 (0.0625 °C)</span>
+      <span class="legend-item"><i class="swatch" style="background:rgba(34,197,94,0.22);border:1px dashed #22c55e;"></i> Ventana activa visible en el 128×64</span>
+      <span class="legend-item"><i class="swatch" style="background:#f59e0b;"></i> Muestras cada 3 s</span>
+    </div>
+  </section>
+</main>
+
+<section class="card log-card">
+  <div class="card-header">
+    <h2>Consola UART Bidireccional (9600 8N1 — JSON)</h2>
+    <span>Comandos TX → PIC: 'V' (Zoom V) · 'H' (Zoom H) · 'Z' (Reset Zoom) · 'R' (Sync RAM) · 'F' (Forzar muestra)</span>
+  </div>
+  <div id="uartLog"></div>
+</section>
+
+<script>
+/* =========================================================================
+ * 1. Tablas exactas del firmware C (font5x7, font3x5 y logo_universidad)
+ * ========================================================================= */
+const FONT5X7 = [
+  [0x00,0x00,0x00,0x00,0x00],[0x00,0x00,0x5F,0x00,0x00],[0x00,0x07,0x00,0x07,0x00],[0x14,0x7F,0x14,0x7F,0x14],
+  [0x24,0x2A,0x7F,0x2A,0x12],[0x23,0x13,0x08,0x64,0x62],[0x36,0x49,0x55,0x22,0x50],[0x00,0x05,0x03,0x00,0x00],
+  [0x00,0x1C,0x22,0x41,0x00],[0x00,0x41,0x22,0x1C,0x00],[0x14,0x08,0x3E,0x08,0x14],[0x08,0x08,0x3E,0x08,0x08],
+  [0x00,0x50,0x30,0x00,0x00],[0x08,0x08,0x08,0x08,0x08],[0x00,0x60,0x60,0x00,0x00],[0x20,0x10,0x08,0x04,0x02],
+  [0x3E,0x51,0x49,0x45,0x3E],[0x00,0x42,0x7F,0x40,0x00],[0x42,0x61,0x51,0x49,0x46],[0x21,0x41,0x45,0x4B,0x31],
+  [0x18,0x14,0x12,0x7F,0x10],[0x27,0x45,0x45,0x45,0x39],[0x3C,0x4A,0x49,0x49,0x30],[0x01,0x71,0x09,0x05,0x03],
+  [0x36,0x49,0x49,0x49,0x36],[0x06,0x49,0x49,0x29,0x1E],[0x00,0x36,0x36,0x00,0x00],[0x00,0x56,0x36,0x00,0x00],
+  [0x08,0x14,0x22,0x41,0x00],[0x14,0x14,0x14,0x14,0x14],[0x00,0x41,0x22,0x14,0x08],[0x02,0x01,0x51,0x09,0x06],
+  [0x32,0x49,0x79,0x41,0x3E],[0x7E,0x11,0x11,0x11,0x7E],[0x7F,0x49,0x49,0x49,0x36],[0x3E,0x41,0x41,0x41,0x22],
+  [0x7F,0x41,0x41,0x22,0x1C],[0x7F,0x49,0x49,0x49,0x41],[0x7F,0x09,0x09,0x09,0x01],[0x3E,0x41,0x49,0x49,0x7A],
+  [0x7F,0x08,0x08,0x08,0x7F],[0x00,0x41,0x7F,0x41,0x00],[0x20,0x40,0x41,0x3F,0x01],[0x7F,0x08,0x14,0x22,0x41],
+  [0x7F,0x40,0x40,0x40,0x40],[0x7F,0x02,0x0C,0x02,0x7F],[0x7F,0x04,0x08,0x10,0x7F],[0x3E,0x41,0x41,0x41,0x3E],
+  [0x7F,0x09,0x09,0x09,0x06],[0x3E,0x41,0x51,0x21,0x5E],[0x7F,0x09,0x19,0x29,0x46],[0x46,0x49,0x49,0x49,0x31],
+  [0x01,0x01,0x7F,0x01,0x01],[0x3F,0x40,0x40,0x40,0x3F],[0x1F,0x20,0x40,0x20,0x1F],[0x3F,0x40,0x38,0x40,0x3F],
+  [0x63,0x14,0x08,0x14,0x63],[0x07,0x08,0x70,0x08,0x07],[0x61,0x51,0x49,0x45,0x43],[0x00,0x7F,0x41,0x41,0x00],
+  [0x02,0x04,0x08,0x10,0x20],[0x00,0x41,0x41,0x7F,0x00],[0x04,0x02,0x01,0x02,0x04],[0x40,0x40,0x40,0x40,0x40],
+  [0x00,0x01,0x02,0x04,0x00],[0x20,0x54,0x54,0x54,0x78],[0x7F,0x48,0x44,0x44,0x38],[0x38,0x44,0x44,0x44,0x20],
+  [0x38,0x44,0x44,0x48,0x7F],[0x38,0x54,0x54,0x54,0x18],[0x08,0x7E,0x09,0x01,0x02],[0x0C,0x52,0x52,0x52,0x3E],
+  [0x7F,0x08,0x04,0x04,0x78],[0x00,0x44,0x7D,0x40,0x00],[0x20,0x40,0x44,0x3D,0x00],[0x7F,0x10,0x28,0x44,0x00],
+  [0x00,0x41,0x7F,0x40,0x00],[0x7C,0x04,0x18,0x04,0x78],[0x7C,0x08,0x04,0x04,0x78],[0x38,0x44,0x44,0x44,0x38],
+  [0x7C,0x14,0x14,0x14,0x08],[0x08,0x14,0x14,0x18,0x7C],[0x7C,0x08,0x04,0x04,0x08],[0x48,0x54,0x54,0x54,0x20],
+  [0x04,0x3F,0x44,0x40,0x20],[0x3C,0x40,0x40,0x20,0x7C],[0x1C,0x20,0x40,0x20,0x1C],[0x3C,0x40,0x30,0x40,0x3C],
+  [0x44,0x28,0x10,0x28,0x44],[0x0C,0x50,0x50,0x50,0x3C],[0x44,0x64,0x54,0x4C,0x44],[0x00,0x08,0x36,0x41,0x00],
+  [0x00,0x00,0x7F,0x00,0x00],[0x00,0x41,0x36,0x08,0x00],[0x10,0x08,0x08,0x10,0x08],[0x06,0x09,0x09,0x06,0x00]
+];
+
+const GLYPH3X5 = {
+  '0':[0x1F,0x11,0x1F],'1':[0x12,0x1F,0x10],'2':[0x1D,0x15,0x17],'3':[0x15,0x15,0x1F],
+  '4':[0x07,0x04,0x1F],'5':[0x17,0x15,0x1D],'6':[0x1F,0x15,0x1D],'7':[0x01,0x01,0x1F],
+  '8':[0x1F,0x15,0x1F],'9':[0x17,0x15,0x1F],
+  'A':[0x1E,0x05,0x1E],'B':[0x1F,0x15,0x0A],'C':[0x0E,0x11,0x11],'D':[0x1F,0x11,0x0E],
+  'E':[0x1F,0x15,0x11],'F':[0x1F,0x05,0x01],'G':[0x0E,0x11,0x1D],'H':[0x1F,0x04,0x1F],
+  'I':[0x11,0x1F,0x11],'J':[0x08,0x10,0x0F],'K':[0x1F,0x04,0x1B],'L':[0x1F,0x10,0x10],
+  'M':[0x1F,0x02,0x1F],'N':[0x1F,0x06,0x1F],'~':[0x1F,0x06,0x1F],'O':[0x0E,0x11,0x0E],
+  'P':[0x1F,0x05,0x02],'Q':[0x0E,0x19,0x1E],'R':[0x1F,0x05,0x1A],'S':[0x12,0x15,0x09],
+  'T':[0x01,0x1F,0x01],'U':[0x0F,0x10,0x0F],'V':[0x07,0x18,0x07],'W':[0x1F,0x08,0x1F],
+  'X':[0x1B,0x04,0x1B],'Y':[0x03,0x1C,0x03],'Z':[0x19,0x15,0x13],
+  '-':[0x04,0x04,0x04],'.':[0x00,0x10,0x00],',':[0x10,0x08,0x00],':':[0x00,0x0A,0x00],
+  '/':[0x18,0x04,0x03],'(':[0x00,0x0E,0x11],')':[0x11,0x0E,0x00],'\x7F':[0x03,0x03,0x00]
+};
+
+const LOGO_UNI = [0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x80,0x80,0xC0,0xE0,0xE0,0xF0,0xF0,0xF8,0xF8,0xF8,0xFC,0xFC,0xFC,0x3C,0x7C,0xFC,0xFC,0xFC,0xFC,0xFC,0xF8,0xF8,0xF8,0xF0,0xF0,0xE0,0xE0,0xC0,0x80,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xC0,0xF0,0xF8,0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x7F,0x1F,0x07,0x00,0x00,0x00,0x00,0x01,0x03,0x07,0x0F,0x1F,0x3F,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFE,0xF8,0xF0,0xC0,0x00,0x00,0x00,0x00,0x00,0x00,0xF8,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x3F,0x0F,0x03,0x1F,0x0F,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0xC0,0xE0,0xC0,0x00,0x00,0x00,0x00,0x00,0x01,0x01,0x07,0x3F,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xF8,0x00,0x00,0x00,0x00,0x1F,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xE1,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xE0,0xF8,0xFE,0xFF,0xFF,0xFF,0xFF,0xFE,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x80,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x1F,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x0F,0x1F,0x7F,0xFF,0xFF,0xFF,0xFF,0xFF,0xFE,0xFC,0xF8,0xE0,0xC0,0x80,0x00,0x3F,0xFF,0xFF,0xFF,0xFF,0x7F,0x1F,0x87,0xC0,0xC0,0xE0,0xF0,0xF8,0xFC,0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0x7F,0x1F,0x0F,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x01,0x03,0x07,0x07,0x0F,0x0F,0x1F,0x1F,0x1F,0x3F,0x3F,0x3E,0x3F,0x3F,0x3E,0x3F,0x3F,0x3F,0x3F,0x1F,0x1F,0x1F,0x0F,0x0F,0x07,0x07,0x03,0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00];
+
+/* =========================================================================
+ * 2. Estado compartido y Framebuffer 128x64
+ * ========================================================================= */
+const GLCD_W = 128, GLCD_H = 64;
+const PLOT_X0 = 18, PLOT_X1 = 124, PLOT_Y_TOP = 14, PLOT_Y_BOT = 54, PLOT_HEIGHT = 40;
+const H_PX = [1, 2, 4, 8];
+const H_TICK_PX = [20, 20, 20, 16];
+const H_TICK_SEC = [60, 30, 15, 6];
+
+const THEMES = {
+  blue:  { bg: '#0a2b66', off: '#0e357a', on: '#e8f4ff' },
+  green: { bg: '#9bbc0f', off: '#92b30e', on: '#0f380f' },
+  amber: { bg: '#141008', off: '#1d170b', on: '#fbbf24' }
+};
+
+let fb = new Uint8Array(GLCD_W * GLCD_H);
+let state = {
+  mode: 'sim',
+  showingSplash: 1,
+  vZoom: 0,
+  hZoom: 2,
+  latestRaw: 440,
+  sensorOk: true,
+  splashTitle: 'MICROCONTROLADORES',
+  members: [
+    'Santa Cruz Maza, Fabrizio Adriano - U202312096',
+    'Pastor Chapo~an, Francisco Javier - U202311922',
+    'Castro Cardenas, Bruno Gabriel - U202410755'
+  ],
+  samples: []
+};
+
+function blinkLed(id, cls) {
+  const el = document.getElementById(id);
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 180);
+}
+
+function fbClear() { fb.fill(0); }
+function fbSetPixel(x, y, on = true) {
+  if (x >= 0 && x < GLCD_W && y >= 0 && y < GLCD_H) fb[y * GLCD_W + x] = on ? 1 : 0;
+}
+function fbHLine(x, y, len) { for (let i = 0; i < len; i++) fbSetPixel(x + i, y, true); }
+function fbVLine(x, y, len) { for (let i = 0; i < len; i++) fbSetPixel(x, y + i, true); }
+function fbRect(x, y, w, h) {
+  fbHLine(x, y, w); fbHLine(x, y + h - 1, w);
+  fbVLine(x, y, h); fbVLine(x + w - 1, y, h);
+}
+function fbLine(x0, y0, x1, y1) {
+  let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  while (true) {
+    fbSetPixel(x0, y0, true);
+    if (x0 === x1 && y0 === y1) break;
+    let e2 = err * 2;
+    if (e2 > -dy) { err -= dy; x0 += sx; }
+    if (e2 < dx)  { err += dx; y0 += sy; }
+  }
+}
+function fbBitmap(x, y, w, h, bmp) {
+  let pages = (h + 7) >> 3;
+  for (let p = 0; p < pages; p++) {
+    for (let col = 0; col < w; col++) {
+      let b = bmp[p * w + col];
+      for (let bit = 0; bit < 8; bit++) {
+        let r = (p << 3) + bit;
+        if (r < h && (b & (1 << bit))) fbSetPixel(x + col, y + r, true);
+      }
+    }
+  }
+}
+function fbPrint5x7(x, y, str) {
+  for (let i = 0; i < str.length; i++) {
+    let code = str.charCodeAt(i);
+    if (code < 0x20 || code > 0x7F) code = 0x20;
+    let g = FONT5X7[code - 0x20];
+    for (let c = 0; c < 5; c++)
+      for (let r = 0; r < 7; r++)
+        if (g[c] & (1 << r)) fbSetPixel(x + c, y + r, true);
+    x += 6;
+  }
+}
+function fbPrint3x5(x, y, str) {
+  for (let i = 0; i < str.length; i++) {
+    let ch = str[i];
+    if (ch >= 'a' && ch <= 'z') ch = ch.toUpperCase();
+    if (ch === 'ñ' || ch === 'Ñ') ch = '~';
+    if (ch === '~' && y >= 2) {
+      fbSetPixel(x, y - 2, true); fbSetPixel(x + 1, y - 2, true); fbSetPixel(x + 2, y - 2, true);
+    }
+    let g = GLYPH3X5[ch] || [0,0,0];
+    for (let c = 0; c < 3; c++)
+      for (let r = 0; r < 5; r++)
+        if (g[c] & (1 << r)) fbSetPixel(x + c, y + r, true);
+    x += 4;
+  }
+}
+
+function fbPrintWrapped3x5(yTop, str) {
+  if (!str) return;
+  if (str.length <= 30) { fbPrint3x5(4, yTop, str); return; }
+  let cut = str.lastIndexOf(' ', 30);
+  if (cut <= 0) cut = 30;
+  fbPrint3x5(4, yTop, str.slice(0, cut));
+  fbPrint3x5(4, yTop + 7, str.slice(cut).trimStart().slice(0, 30));
+}
+function fbPrintIntRight3x5(xRight, y, val) {
+  let s = String(val);
+  let w = s.length * 4 - 1;
+  fbPrint3x5(Math.max(0, xRight - w), y, s);
+}
+
+function floorStep(val, step) { return Math.floor(val / step) * step; }
+
+function getVerticalScale() {
+  let curC = Math.round(state.latestRaw / 16);
+  if (state.vZoom === 0) return { ymin: 0, ystep: 10, ymax: 50 };
+  if (state.vZoom === 1) return { ymin: -10, ystep: 20, ymax: 90 };
+  if (state.vZoom === 2) {
+    let b = Math.max(-40, Math.min(100, floorStep(curC - 10, 5)));
+    return { ymin: b, ystep: 5, ymax: b + 25 };
+  }
+  let b = Math.max(-50, Math.min(115, floorStep(curC - 4, 2)));
+  return { ymin: b, ystep: 2, ymax: b + 10 };
+}
+
+function mapTempToY(raw, ymin, ymax) {
+  let rmin = ymin * 16, rmax = ymax * 16, span = rmax - rmin;
+  if (raw <= rmin) return PLOT_Y_BOT;
+  if (raw >= rmax) return PLOT_Y_TOP;
+  let dy = Math.round(((raw - rmin) * PLOT_HEIGHT) / span);
+  return PLOT_Y_BOT - Math.max(0, Math.min(PLOT_HEIGHT, dy));
+}
+
+function renderGlcdBuffer() {
+  fbClear();
+  if (state.showingSplash === 1) {
+    fbRect(0, 0, 128, 64);
+    fbBitmap(6, 8, 48, 48, LOGO_UNI);
+    fbPrint5x7(79, 10, 'UPC');
+    fbHLine(60, 20, 62);
+    fbPrint5x7(61, 26, 'MICROCONT.');
+    fbPrint5x7(59, 37, 'PIC18F47Q10');
+    fbPrint5x7(61, 48, 'TERMOMETRO');
+  } else if (state.showingSplash === 2) {
+    fbRect(0, 0, 128, 64);
+    let t = (state.splashTitle || 'MICROCONTROLADORES').slice(0, 20);
+    let tw = t.length > 0 ? (t.length * 6 - 1) : 0;
+    let tx = tw < 128 ? Math.floor((128 - tw) / 2) : 2;
+    fbPrint5x7(tx, 2, t);
+    fbHLine(3, 10, 122);
+    const ys = [13, 29, 45];
+    for (let i = 0; i < 3; i++) {
+      fbPrintWrapped3x5(ys[i], state.members[i] || '');
+    }
+  } else {
+    let { ymin, ystep, ymax } = getVerticalScale();
+    if (state.sensorOk) {
+      let tStr = (state.latestRaw / 16).toFixed(2);
+      fbPrint5x7(1, 0, `Temp:${tStr}\x7FC`);
+    } else {
+      fbPrint5x7(1, 0, "Temp: ERR");
+    }
+    let vspan = ymax - ymin;
+    let vs = vspan >= 100 ? '100' : String(vspan).padStart(2, '0');
+    fbPrint3x5(92, 1, `V${vs} H${H_PX[state.hZoom]}x`);
+
+    fbVLine(PLOT_X0, 10, PLOT_Y_BOT - 10 + 1);
+    fbSetPixel(PLOT_X0 - 1, 11); fbSetPixel(PLOT_X0 + 1, 11);
+    fbSetPixel(PLOT_X0 - 2, 12); fbSetPixel(PLOT_X0 + 2, 12);
+    fbPrint3x5(22, 8, "\x7FC");
+
+    for (let k = 0; k <= 5; k++) {
+      let yt = PLOT_Y_BOT - k * 8;
+      fbHLine(PLOT_X0 - 1, yt, 3);
+      fbPrintIntRight3x5(PLOT_X0 - 3, yt - 2, ymin + k * ystep);
+    }
+
+    fbHLine(PLOT_X0, PLOT_Y_BOT, PLOT_X1 - PLOT_X0 + 2);
+    fbSetPixel(PLOT_X1, PLOT_Y_BOT - 1); fbSetPixel(PLOT_X1, PLOT_Y_BOT + 1);
+    fbSetPixel(PLOT_X1 - 1, PLOT_Y_BOT - 2); fbSetPixel(PLOT_X1 - 1, PLOT_Y_BOT + 2);
+    fbPrint3x5(PLOT_X0, 58, "0");
+
+    let spx = H_TICK_PX[state.hZoom], ssec = H_TICK_SEC[state.hZoom];
+    for (let m = 1; ; m++) {
+      let xt = PLOT_X0 + m * spx;
+      if (xt > 106) break;
+      fbVLine(xt, PLOT_Y_BOT - 1, 3);
+      fbPrint3x5(xt - 4, 58, String(m * ssec));
+    }
+    fbPrint3x5(111, 58, "t(s)");
+
+    let n = state.samples.length;
+    if (n > 0) {
+      let pxStep = H_PX[state.hZoom];
+      let visMax = Math.floor((PLOT_X1 - (PLOT_X0 + 1)) / pxStep) + 1;
+      let start = n > visMax ? n - visMax : 0;
+      let prevX = 0, prevY = 0;
+      for (let i = 0; i < n - start; i++) {
+        let x = (PLOT_X0 + 1) + i * pxStep;
+        if (x > PLOT_X1) break;
+        let y = mapTempToY(state.samples[start + i].raw, ymin, ymax);
+        if (i > 0) fbLine(prevX, prevY, x, y);
+        fbSetPixel(x, y, true);
+        if (pxStep >= 4 && y > PLOT_Y_TOP) fbSetPixel(x, y - 1, true);
+        prevX = x; prevY = y;
+      }
+    }
+  }
+
+  const cv = document.getElementById('glcdCanvas');
+  const ctx = cv.getContext('2d');
+  const th = THEMES[document.getElementById('lcdTheme').value] || THEMES.blue;
+  ctx.fillStyle = th.bg;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  const scale = 4;
+  for (let y = 0; y < GLCD_H; y++) {
+    for (let x = 0; x < GLCD_W; x++) {
+      ctx.fillStyle = fb[y * GLCD_W + x] ? th.on : th.off;
+      ctx.fillRect(x * scale, y * scale, scale - 0.45, scale - 0.45);
+    }
+  }
+}
+
+/* =========================================================================
+ * 3. Grafica Analitica de Alta Resolucion (Lado Derecho)
+ * ========================================================================= */
+let chartPointsScreen = [];
+
+function renderHiResChart() {
+  const wrap = document.getElementById('chartWrap');
+  const cv = document.getElementById('hiResCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = '#0c131f';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 54, r: 22, t: 24, b: 38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const { ymin: glcdYMin, ymax: glcdYMax } = getVerticalScale();
+  let dataMin = glcdYMin, dataMax = glcdYMax;
+  for (const s of state.samples) {
+    if (s.temp < dataMin) dataMin = Math.floor(s.temp - 2);
+    if (s.temp > dataMax) dataMax = Math.ceil(s.temp + 2);
+  }
+  if (dataMax - dataMin < 4) dataMax = dataMin + 4;
+
+  const n = state.samples.length;
+  const tMin = n > 0 ? state.samples[0].t : 0;
+  const tMax = n > 1 ? Math.max(tMin + 60, state.samples[n - 1].t) : tMin + 100;
+
+  const xOf = t => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+  const yOf = temp => pad.t + (1 - (temp - dataMin) / (dataMax - dataMin)) * ph;
+
+  ctx.strokeStyle = '#1b283d';
+  ctx.lineWidth = 1;
+  ctx.font = '11px Segoe UI, sans-serif';
+  ctx.fillStyle = '#8ea1bd';
+  for (let i = 0; i <= 5; i++) {
+    let val = dataMin + ((dataMax - dataMin) * i) / 5;
+    let y = yOf(val);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(1) + '°', pad.l - 7, y + 4);
+  }
+  for (let i = 0; i <= 5; i++) {
+    let tv = tMin + ((tMax - tMin) * i) / 5;
+    let x = xOf(tv);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.round(tv) + ' s', x, pad.t + ph + 18);
+  }
+
+  let pxStep = H_PX[state.hZoom];
+  let visMax = Math.floor((PLOT_X1 - (PLOT_X0 + 1)) / pxStep) + 1;
+  let glcdStartIdx = n > visMax ? n - visMax : 0;
+  let winT0 = n > 0 ? state.samples[glcdStartIdx].t : 0;
+  let winT1 = winT0 + (visMax - 1) * 3;
+
+  let vx0 = Math.max(pad.l, xOf(winT0));
+  let vx1 = Math.min(pad.l + pw, xOf(winT1));
+  let vy0 = Math.max(pad.t, yOf(glcdYMax));
+  let vy1 = Math.min(pad.t + ph, yOf(glcdYMin));
+
+  ctx.fillStyle = 'rgba(34, 197, 94, 0.10)';
+  ctx.fillRect(vx0, vy0, Math.max(2, vx1 - vx0), Math.max(2, vy1 - vy0));
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.strokeRect(vx0, vy0, Math.max(2, vx1 - vx0), Math.max(2, vy1 - vy0));
+  ctx.restore();
+
+  chartPointsScreen = [];
+  if (n > 0) {
+    let grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0.01)');
+
+    ctx.beginPath();
+    state.samples.forEach((s, idx) => {
+      let px = xOf(s.t), py = yOf(s.temp);
+      chartPointsScreen.push({ px, py, s });
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    if (n > 1) {
+      ctx.lineTo(chartPointsScreen[n - 1].px, pad.t + ph);
+      ctx.lineTo(chartPointsScreen[0].px, pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    for (const pt of chartPointsScreen) {
+      ctx.beginPath();
+      ctx.arc(pt.px, pt.py, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+    }
+  }
+}
+
+document.getElementById('hiResCanvas').addEventListener('mousemove', e => {
+  const rect = e.target.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const tip = document.getElementById('chartTooltip');
+  let best = null, bestDist = 28;
+  for (const pt of chartPointsScreen) {
+    let d = Math.hypot(pt.px - mx, pt.py - my);
+    if (d < bestDist) { bestDist = d; best = pt; }
+  }
+  if (best) {
+    const hex = ((best.s.raw & 0xFFFF) >>> 0).toString(16).toUpperCase().padStart(4, '0');
+    tip.style.display = 'block';
+    tip.style.left = Math.min(rect.width - 210, best.px + 10) + 'px';
+    tip.style.top = Math.max(8, best.py - 34) + 'px';
+    tip.innerHTML = `<strong>Muestra #${best.s.seq}</strong> (t = ${best.s.t} s)<br>` +
+                    `Temp: <strong>${best.s.temp.toFixed(4)} °C</strong> · Raw: 0x${hex}`;
+  } else {
+    tip.style.display = 'none';
+  }
+});
+document.getElementById('hiResCanvas').addEventListener('mouseleave', () => {
+  document.getElementById('chartTooltip').style.display = 'none';
+});
+
+/* =========================================================================
+ * 4. KPIs, Perfil de Display y Consola UART
+ * ========================================================================= */
+function applyDisplayProfile() {
+  const prof = document.getElementById('displayProfile').value;
+  if (prof === 'st7920') {
+    document.getElementById('glcdTitle').textContent = 'Lado 1: Espejo Display 12864B — ST7920 (128×64 px)';
+    document.getElementById('glcdModeLabel').textContent = 'ST7920 GDRAM · PSB=+5V · Sin pot. V0';
+    document.getElementById('bezelSpec').textContent = '12864B (ST7920) · Paralelo 8-bit · main_fisico_12864B.c';
+    document.getElementById('lcdTheme').value = 'blue';
+  } else {
+    document.getElementById('glcdTitle').textContent = 'Lado 1: Espejo Proteus LGM12641BS1R — KS0108 (128×64 px)';
+    document.getElementById('glcdModeLabel').textContent = 'KS0108 CS1+CS2 · Framebuffer 1024 B';
+    document.getElementById('bezelSpec').textContent = 'LGM12641BS1R (KS0108) · COMPIM 9600 · main_proteus_KS0108.c';
+    document.getElementById('lcdTheme').value = 'green';
+  }
+  renderGlcdBuffer();
+}
+
+function updateKpis() {
+  const c = state.latestRaw / 16;
+  const hex = ((state.latestRaw & 0xFFFF) >>> 0).toString(16).toUpperCase().padStart(4, '0');
+  document.getElementById('kpiTemp').textContent = state.sensorOk ? `${c.toFixed(2)} °C` : 'ERR';
+  document.getElementById('kpiRaw').textContent = `Raw Q4: ${state.latestRaw} (0x${hex}) · Δ = 0.0625 °C`;
+
+  if (state.samples.length > 0) {
+    let temps = state.samples.map(s => s.temp);
+    let mn = Math.min(...temps), mx = Math.max(...temps);
+    let avg = temps.reduce((a, b) => a + b, 0) / temps.length;
+    document.getElementById('kpiMinMax').textContent = `${mn.toFixed(2)} / ${mx.toFixed(2)} °C`;
+    document.getElementById('kpiAvg').textContent = `Promedio: ${avg.toFixed(2)} °C · Muestras: ${temps.length}`;
+  } else {
+    document.getElementById('kpiMinMax').textContent = '-- / -- °C';
+    document.getElementById('kpiAvg').textContent = 'Promedio: -- °C · Muestras: 0';
+  }
+
+  const { ymin, ystep, ymax } = getVerticalScale();
+  document.getElementById('kpiVScale').textContent = `${ymin} °C a ${ymax} °C`;
+  document.getElementById('kpiVStep').textContent = `Nivel V${state.vZoom} · Paso: ${ystep} °C/div`;
+
+  const px = H_PX[state.hZoom];
+  const visMax = Math.floor((PLOT_X1 - (PLOT_X0 + 1)) / px) + 1;
+  document.getElementById('kpiHScale').textContent = `${px} px / muestra`;
+  document.getElementById('kpiHWin').textContent = `Nivel H${state.hZoom} · Ventana GLCD: ${(visMax - 1) * 3} s`;
+}
+
+function logUart(dir, text) {
+  const box = document.getElementById('uartLog');
+  const line = document.createElement('div');
+  line.className = dir === 'RX' ? 'log-rx' : (dir === 'TX' ? 'log-tx' : 'log-info');
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${dir}: ${text}`;
+  box.appendChild(line);
+  while (box.childNodes.length > 120) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function refreshAll() {
+  updateKpis();
+  renderGlcdBuffer();
+  renderHiResChart();
+}
+
+/* =========================================================================
+ * 5. Parser JSON Bidireccional (Web Serial + Puente Local)
+ * ========================================================================= */
+let syncingBuffer = false;
+let serialPort = null, serialWriter = null, eventSource = null;
+
+function handleIncomingJsonLine(rawLine) {
+  const trimmed = rawLine.trim();
+  if (!trimmed) return;
+  blinkLed('ledRx', 'rx-on');
+  logUart('RX', trimmed);
+  try {
+    const msg = JSON.parse(trimmed);
+    if (msg.type === 'sync_begin') {
+      syncingBuffer = true;
+      state.samples = [];
+      state.showingSplash = 0;
+    } else if (msg.type === 'sync_end') {
+      syncingBuffer = false;
+      refreshAll();
+    } else if (msg.type === 'boot') {
+      if (msg.mcu) {
+        document.getElementById('mcuPill').textContent = `${msg.mcu} @ 32 MHz`;
+      }
+      if (typeof msg.title === 'string') state.splashTitle = msg.title;
+      if (typeof msg.m1 === 'string') {
+        state.members = [msg.m1 || '', msg.m2 || '', msg.m3 || ''];
+      }
+      if (!syncingBuffer) {
+        state.showingSplash = 1;
+        refreshAll();
+        setTimeout(() => { if (state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
+        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 3000);
+      }
+    } else if (msg.type === 'zoom') {
+      if (typeof msg.vz === 'number') state.vZoom = msg.vz & 3;
+      if (typeof msg.hz === 'number') state.hZoom = msg.hz & 3;
+      state.showingSplash = 0;
+      if (!syncingBuffer) refreshAll();
+    } else if (msg.type === 'sample') {
+      state.showingSplash = 0;
+      state.sensorOk = msg.ok === 1 || msg.ok === true;
+      if (typeof msg.vz === 'number') state.vZoom = msg.vz & 3;
+      if (typeof msg.hz === 'number') state.hZoom = msg.hz & 3;
+      if (state.sensorOk) {
+        state.latestRaw = msg.raw;
+        state.samples.push({ seq: msg.seq, t: msg.t, raw: msg.raw, temp: msg.raw / 16.0 });
+        if (state.samples.length > 500) state.samples.shift();
+      }
+      if (!syncingBuffer) refreshAll();
+    }
+  } catch (_) {}
+}
+
+async function sendCommandToPic(ch) {
+  blinkLed('ledTx', 'tx-on');
+  logUart('TX', `Comando '${ch}'`);
+  if (state.mode === 'serial' && serialWriter) {
+    await serialWriter.write(new TextEncoder().encode(ch));
+  } else if (state.mode === 'bridge') {
+    fetch(`http://localhost:8080/cmd?c=${encodeURIComponent(ch)}`).catch(() => {});
+  }
+}
+
+document.getElementById('btnSerial').addEventListener('click', async () => {
+  if (!('serial' in navigator)) {
+    alert('Usa Chrome/Edge para Web Serial o ejecuta python tools/serial_bridge.py COMx y pulsa "Puente (:8080)".');
+    return;
+  }
+  try {
+    if (serialPort) { location.reload(); return; }
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 9600 });
+    serialWriter = serialPort.writable.getWriter();
+
+    stopSimulator();
+    state.mode = 'serial';
+    state.showingSplash = 0;
+    document.getElementById('statusDot').classList.add('live');
+    document.getElementById('statusText').textContent = 'Web Serial 9600 8N1';
+    document.getElementById('btnSerial').textContent = 'Desconectar';
+    await sendCommandToPic('R');
+
+    const decoder = new TextDecoderStream();
+    serialPort.readable.pipeTo(decoder.writable);
+    const reader = decoder.readable.getReader();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let lines = buf.split(/\r?\n/);
+      buf = lines.pop();
+      for (const ln of lines) handleIncomingJsonLine(ln);
+    }
+  } catch (err) {
+    logUart('INFO', 'Aviso Serial: ' + err.message);
+  }
+});
+
+document.getElementById('btnBridge').addEventListener('click', () => {
+  if (eventSource) { eventSource.close(); eventSource = null; }
+  stopSimulator();
+  state.mode = 'bridge';
+  state.showingSplash = 0;
+  eventSource = new EventSource('http://localhost:8080/events');
+  eventSource.onopen = () => {
+    document.getElementById('statusDot').classList.add('live');
+    document.getElementById('statusText').textContent = 'Puente Python (:8080)';
+    sendCommandToPic('R');
+  };
+  eventSource.onmessage = e => handleIncomingJsonLine(e.data);
+  eventSource.onerror = () => logUart('INFO', 'No se detectó tools/serial_bridge.py en localhost:8080.');
+});
+
+/* =========================================================================
+ * 6. Eventos de UI y Simulador Integrado
+ * ========================================================================= */
+document.getElementById('btnPinout').addEventListener('click', () => {
+  document.getElementById('pinoutDrawer').classList.toggle('open');
+});
+document.getElementById('displayProfile').addEventListener('change', applyDisplayProfile);
+document.getElementById('lcdTheme').addEventListener('change', renderGlcdBuffer);
+
+document.getElementById('btnZoomV').addEventListener('click', () => {
+  if (state.mode === 'sim') {
+    state.vZoom = (state.vZoom + 1) & 3;
+    state.showingSplash = 0;
+    blinkLed('ledTx', 'tx-on');
+    logUart('RX', JSON.stringify({ type: 'zoom', vz: state.vZoom, hz: state.hZoom }));
+    refreshAll();
+  } else sendCommandToPic('V');
+});
+
+document.getElementById('btnZoomH').addEventListener('click', () => {
+  if (state.mode === 'sim') {
+    state.hZoom = (state.hZoom + 1) & 3;
+    state.showingSplash = 0;
+    blinkLed('ledTx', 'tx-on');
+    logUart('RX', JSON.stringify({ type: 'zoom', vz: state.vZoom, hz: state.hZoom }));
+    refreshAll();
+  } else sendCommandToPic('H');
+});
+
+document.getElementById('btnResetZoom').addEventListener('click', () => {
+  if (state.mode === 'sim') {
+    state.vZoom = 0; state.hZoom = 2; state.showingSplash = 0;
+    blinkLed('ledTx', 'tx-on');
+    logUart('RX', JSON.stringify({ type: 'zoom', vz: 0, hz: 2 }));
+    refreshAll();
+  } else sendCommandToPic('Z');
+});
+
+document.getElementById('btnForceSample').addEventListener('click', () => {
+  if (state.mode === 'sim') simTickSample(); else sendCommandToPic('F');
+});
+
+document.getElementById('btnSyncRam').addEventListener('click', () => {
+  if (state.mode === 'sim') {
+    state.showingSplash = 1;
+    refreshAll();
+    setTimeout(() => { if (state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
+        setTimeout(() => { state.showingSplash = 0; refreshAll(); }, 3000);
+  } else sendCommandToPic('R');
+});
+
+document.getElementById('btnClearHist').addEventListener('click', () => {
+  state.samples = []; simSeq = 0; refreshAll();
+});
+
+document.getElementById('btnCsv').addEventListener('click', () => {
+  let csv = 'seq,tiempo_s,raw_12bit,temperatura_c\n';
+  for (const s of state.samples) csv += `${s.seq},${s.t},${s.raw},${s.temp.toFixed(4)}\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'telemetria_ds18b20.csv';
+  a.click();
+});
+
+let simTimer = null, simSeq = 0;
+const simSlider = document.getElementById('simTempSlider');
+simSlider.addEventListener('input', () => {
+  document.getElementById('simTempVal').textContent = Number(simSlider.value).toFixed(2) + ' °C';
+});
+
+function simTickSample() {
+  state.showingSplash = 0;
+  simSeq++;
+  let base = parseFloat(simSlider.value);
+  if (document.getElementById('simWave').checked) {
+    base += Math.sin(simSeq * 0.45) * 1.8 + Math.cos(simSeq * 0.19) * 0.6;
+  }
+  let raw = Math.round(base * 16);
+  let { ymin, ymax } = getVerticalScale();
+  handleIncomingJsonLine(JSON.stringify({
+    type: 'sample', seq: simSeq, t: (simSeq - 1) * 3, raw,
+    temp: Number((raw / 16).toFixed(2)), ok: 1,
+    vz: state.vZoom, hz: state.hZoom, ymin, ymax, hpx: H_PX[state.hZoom]
+  }));
+}
+
+function startSimulator() {
+  stopSimulator();
+  state.mode = 'sim';
+  document.getElementById('btnSimToggle').classList.add('active-sim');
+  document.getElementById('btnSimToggle').textContent = 'Simulador ON';
+  document.getElementById('statusDot').classList.remove('live');
+  document.getElementById('statusText').textContent = 'Gemelo Digital';
+  simTimer = setInterval(simTickSample, parseInt(document.getElementById('simSpeed').value, 10));
+}
+
+function stopSimulator() {
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  document.getElementById('btnSimToggle').classList.remove('active-sim');
+  document.getElementById('btnSimToggle').textContent = 'Simulador OFF';
+}
+
+document.getElementById('btnSimToggle').addEventListener('click', () => {
+  if (simTimer) stopSimulator(); else startSimulator();
+});
+document.getElementById('simSpeed').addEventListener('change', () => {
+  if (simTimer) startSimulator();
+});
+window.addEventListener('resize', renderHiResChart);
+
+applyDisplayProfile();
+logUart('INFO', 'Mostrando bienvenida de 3.0 s (Logo + Curso + Integrantes)...');
+refreshAll();
+setTimeout(() => { if (state.mode === 'sim' && state.showingSplash === 1) { state.showingSplash = 2; refreshAll(); } }, 1500);
+setTimeout(() => {
+  if (state.mode === 'sim') {
+    state.showingSplash = 0;
+    simTickSample();
+    startSimulator();
+  }
+}, 3000);
+</script>
+</body>
+</html>

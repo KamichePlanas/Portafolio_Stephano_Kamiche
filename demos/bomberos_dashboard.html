@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central de Telemetría y Seguridad para Bomberos (ESP32)</title>
+  <!-- Leaflet CSS para el Mapa GPS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131b2e;
+      --panel-border: #23304d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: #334155;
+    }
+
+    .btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .btn.danger.active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .status-banner {
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      border: 2px solid transparent;
+      transition: all 0.25s;
+    }
+
+    .state-0 { background: rgba(148, 163, 184, 0.12); border-color: var(--muted); color: var(--muted); }
+    .state-1 { background: rgba(16, 185, 129, 0.14); border-color: var(--green); color: #34d399; }
+    .state-2 { background: rgba(59, 130, 246, 0.15); border-color: var(--blue); color: #60a5fa; }
+    .state-3 { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fbbf24; }
+    .state-4 { background: rgba(249, 115, 22, 0.22); border-color: var(--orange); color: #fb923c; }
+    .state-5 {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: var(--red);
+      color: #f87171;
+      animation: pulseAlert 0.9s infinite alternate;
+    }
+
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0px rgba(239, 68, 68, 0.4); }
+      to   { box-shadow: 0 0 25px rgba(239, 68, 68, 0.9); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .col-4, .col-6, .col-8 { grid-column: span 12; }
+    }
+
+    .card-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    #map {
+      width: 100%;
+      height: 310px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+    }
+
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      max-height: 310px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>🚒 Telemetría Wearable para Bomberos — Nodo ESP32 (Bíceps)</h1>
+      <p>Fusión Sensorial: MAX30102 (Biometría PPG) + MPU6050 (Cinemática 6-Ejes) + GPS</p>
+    </div>
+    <div class="controls">
+      <span style="font-size:0.8rem; color:var(--muted);">Simulador de Escenarios:</span>
+      <button class="btn" onclick="setScenario('REPOSO')" id="btn-REPOSO">1. Reposo (Cuartel)</button>
+      <button class="btn active" onclick="setScenario('ACTIVO')" id="btn-ACTIVO">2. En Labor Activa</button>
+      <button class="btn" onclick="setScenario('FATIGA')" id="btn-FATIGA">3. Fatiga / Hipoxia</button>
+      <button class="btn danger" onclick="setScenario('CAIDA')" id="btn-CAIDA">4. Simular Hombre Caído</button>
+    </div>
+  </header>
+
+  <div id="statusBanner" class="status-banner state-2">
+    <div>
+      <span id="unitId">BOMB-01 (Unidad Alfa - Bíceps)</span> — 
+      <span id="stateTitle">ESTADO: ACTIVO (EN LABOR)</span>
+    </div>
+    <div id="connectionBadge" style="font-size:0.85rem;">Modo Simulación Local Activo (Listo para recibir ESP32)</div>
+  </div>
+
+  <div class="grid">
+    <!-- Biometría MAX30102 -->
+    <div class="card col-6">
+      <div class="card-header">
+        <span>❤️ Biometría Óptica (MAX30102)</span>
+        <span id="skinStatus">Contacto Piel: OK (IR: 85,200)</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">Frecuencia Cardíaca</div>
+          <div class="metric-val" id="valBpm" style="color:#f43f5e;">118 <small style="font-size:0.8rem;">BPM</small></div>
+          <div class="metric-label">Umbral máx: 175 BPM</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Saturación SpO₂</div>
+          <div class="metric-val" id="valSpo2" style="color:#38bdf8;">96.5 <small style="font-size:0.8rem;">%</small></div>
+          <div class="metric-label" id="spo2GateInfo">Lectura validada</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Temp. Microclima Piel</div>
+          <div class="metric-val" id="valTemp" style="color:#fbbf24;">36.9 <small style="font-size:0.8rem;">°C</small></div>
+          <div class="metric-label">Alerta > 38.5 °C</div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted);">
+        💡 <strong>Filtro Cruzado Activo:</strong> Si el MPU6050 detecta vibración intensa en el brazo (<code>Varianza > 0.35g</code>), el cálculo de SpO₂ se congela temporalmente para evitar falsas alarmas por movimiento.
+      </div>
+    </div>
+
+    <!-- Cinemática MPU6050 -->
+    <div class="card col-6">
+      <div class="card-header">
+        <span>🧭 Cinemática y Postura en Bíceps (MPU6050)</span>
+        <span id="impactBadge">Impacto: NO</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">Magnitud Total (SVM)</div>
+          <div class="metric-val" id="valSvm">1.08 <small style="font-size:0.8rem;">g</small></div>
+          <div class="metric-label">Reposo = 1.00 g</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Inclinación Brazo (Pitch)</div>
+          <div class="metric-val" id="valPitch">78°</div>
+          <div class="metric-label">Vertical ~80° | Suelo ~0°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Tiempo Inmóvil (PASS)</div>
+          <div class="metric-val" id="valInmovil">0 <small style="font-size:0.8rem;">s</small></div>
+          <div class="metric-label">Pre-alerta: 15s | Crítico: 25s</div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted);">
+        Nivel de Actividad Cinemática (Varianza): <span id="valVar">0.140 g</span>
+        <div class="bar-bg"><div id="varBar" class="bar-fill" style="width: 35%;"></div></div>
+      </div>
+    </div>
+
+    <!-- Mapa GPS -->
+    <div class="card col-8">
+      <div class="card-header">
+        <span>📍 Posicionamiento GPS (Actual: Simulado en Trama)</span>
+        <span id="gpsCoords">Lat: -12.0464, Lon: -77.0428 (8 Sats)</span>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <!-- Inspector de Trama JSON -->
+    <div class="card col-4">
+      <div class="card-header">
+        <span>📡 Trama de Telemetría JSON Recibida</span>
+        <span>1 Hz / 2 Hz</span>
+      </div>
+      <pre id="jsonViewer">{}</pre>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Inicializar Mapa GPS
+    const startLat = -12.046374;
+    const startLon = -77.042793;
+    const map = L.map('map').setView([startLat, startLon], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    const marker = L.marker([startLat, startLon]).addTo(map)
+      .bindPopup('<b>BOMB-01</b><br>Unidad Alfa - Bíceps').openPopup();
+    const pathLine = L.polyline([[startLat, startLon]], { color: '#3b82f6', weight: 3 }).addTo(map);
+
+    // Actualizar UI con una trama de telemetría (real desde ESP32 o simulada)
+    function renderTelemetry(data) {
+      document.getElementById('jsonViewer').textContent = JSON.stringify(data, null, 2);
+      document.getElementById('unitId').textContent = `${data.id} (${data.nombre})`;
+
+      const banner = document.getElementById('statusBanner');
+      banner.className = `status-banner state-${data.estado_id}`;
+      document.getElementById('stateTitle').textContent = `ESTADO: ${data.estado_txt}`;
+
+      // Biometría
+      document.getElementById('valBpm').innerHTML = `${data.biometria.bpm} <small style="font-size:0.8rem;">BPM</small>`;
+      document.getElementById('valSpo2').innerHTML = `${data.biometria.spo2} <small style="font-size:0.8rem;">%</small>`;
+      document.getElementById('valTemp').innerHTML = `${data.biometria.temp_piel} <small style="font-size:0.8rem;">°C</small>`;
+      document.getElementById('skinStatus').textContent =
+        `Contacto Piel: ${data.biometria.contacto ? 'OK' : 'DESCONECTADO'} (IR: ${data.biometria.ir_dc})`;
+
+      // Cinemática
+      document.getElementById('valSvm').innerHTML = `${data.cinematica.svm_g} <small style="font-size:0.8rem;">g</small>`;
+      document.getElementById('valPitch').textContent = `${data.cinematica.pitch}°`;
+      document.getElementById('valInmovil').innerHTML = `${data.cinematica.seg_inmovil} <small style="font-size:0.8rem;">s</small>`;
+      document.getElementById('valVar').textContent = `${data.cinematica.varianza} g`;
+      document.getElementById('impactBadge').textContent =
+        data.cinematica.impacto ? '⚠️ IMPACTO DETECTADO (>3g)' : 'Impacto: NO';
+      document.getElementById('impactBadge').style.color = data.cinematica.impacto ? '#f87171' : '#94a3b8';
+
+      const pctVar = Math.min(100, Math.round((data.cinematica.varianza / 0.5) * 100));
+      document.getElementById('varBar').style.width = `${pctVar}%`;
+      document.getElementById('spo2GateInfo').textContent =
+        data.cinematica.varianza > 0.35 ? '⏸️ Congelado por mov. fuerte' : '✅ Lectura óptica estable';
+
+      // GPS
+      if (data.gps && data.gps.lat && data.gps.lon) {
+        const pos = [data.gps.lat, data.gps.lon];
+        marker.setLatLng(pos);
+        pathLine.addLatLng(pos);
+        document.getElementById('gpsCoords').textContent =
+          `Lat: ${data.gps.lat.toFixed(5)}, Lon: ${data.gps.lon.toFixed(5)} (${data.gps.sats} Sats)`;
+      }
+    }
+
+    // Intentar conectar al servidor Node.js local si está corriendo (para recibir del ESP32 real)
+    let receivingRealESP32 = false;
+    try {
+      const evtSource = new EventSource('/api/events');
+      evtSource.onmessage = (event) => {
+        receivingRealESP32 = true;
+        document.getElementById('connectionBadge').textContent = '🟢 Recibiendo Telemetría Wi-Fi en Vivo desde ESP32';
+        document.getElementById('connectionBadge').style.color = '#34d399';
+        const data = JSON.parse(event.data);
+        renderTelemetry(data);
+      };
+    } catch (e) {
+      // Si se abre como archivo local directo, usa el simulador integrado
+    }
+
+    // Simulador interactivo integrado para pruebas inmediatas
+    let currentScenario = 'ACTIVO';
+    let simSecondsInmovil = 0;
+    let simAngle = 0;
+
+    function setScenario(sc) {
+      currentScenario = sc;
+      simSecondsInmovil = 0;
+      ['REPOSO', 'ACTIVO', 'FATIGA', 'CAIDA'].forEach(id => {
+        document.getElementById('btn-' + id).classList.toggle('active', id === sc);
+      });
+    }
+
+    setInterval(() => {
+      if (receivingRealESP32) return; // Si el ESP32 real está enviando datos, no sobreescribir
+      simAngle += 0.08;
+
+      let packet = {
+        id: "BOMB-01",
+        nombre: "Unidad Alfa - Bíceps",
+        timestamp: Date.now(),
+        estado_id: 2,
+        estado_txt: "ACTIVO",
+        bateria: 94,
+        biometria: { contacto: true, ir_dc: 86400, bpm: 118, spo2: 96.5, temp_piel: 36.9 },
+        cinematica: { ax: 0.12, ay: 0.96, az: 0.15, svm_g: 1.08, varianza: 0.145, pitch: 76.0, roll: 8.2, seg_inmovil: 0, impacto: false },
+        gps: {
+          fix: true,
+          lat: startLat + 0.00025 * Math.sin(simAngle * 0.3),
+          lon: startLon + 0.00025 * Math.cos(simAngle * 0.3),
+          alt: 154.2,
+          sats: 8,
+          simulado: true
+        }
+      };
+
+      if (currentScenario === 'REPOSO') {
+        packet.estado_id = 1;
+        packet.estado_txt = "NORMAL (REPOSO EN CUARTEL)";
+        packet.biometria.bpm = 68 + Math.round(2 * Math.sin(simAngle));
+        packet.biometria.spo2 = 98.2;
+        packet.biometria.temp_piel = 36.4;
+        packet.cinematica.svm_g = 1.00;
+        packet.cinematica.varianza = 0.02;
+        packet.cinematica.pitch = 45.0;
+      } else if (currentScenario === 'ACTIVO') {
+        packet.estado_id = 2;
+        packet.estado_txt = "ACTIVO (EN LABOR)";
+        packet.biometria.bpm = 128 + Math.round(6 * Math.sin(simAngle));
+        packet.biometria.spo2 = 95.8;
+        packet.biometria.temp_piel = 37.4;
+        packet.cinematica.svm_g = +(1.05 + 0.18 * Math.sin(simAngle * 2)).toFixed(2);
+        packet.cinematica.varianza = 0.185;
+        packet.cinematica.pitch = 78.0;
+      } else if (currentScenario === 'FATIGA') {
+        packet.estado_id = 3;
+        packet.estado_txt = "ALERTA_FISIOLOGICA (ESTRÉS TÉRMICO / HIPOXIA)";
+        packet.biometria.bpm = 182 + Math.round(3 * Math.sin(simAngle));
+        packet.biometria.spo2 = 88.5;
+        packet.biometria.temp_piel = 38.9;
+        packet.cinematica.svm_g = 1.12;
+        packet.cinematica.varianza = 0.120;
+        packet.cinematica.pitch = 70.0;
+      } else if (currentScenario === 'CAIDA') {
+        simSecondsInmovil++;
+        packet.biometria.bpm = 154;
+        packet.biometria.spo2 = 91.0;
+        packet.biometria.temp_piel = 38.2;
+        packet.cinematica.svm_g = simSecondsInmovil === 1 ? 3.85 : 1.00;
+        packet.cinematica.varianza = 0.004;
+        packet.cinematica.pitch = 6.5; // Brazo tendido horizontal en el suelo
+        packet.cinematica.seg_inmovil = simSecondsInmovil;
+        packet.cinematica.impacto = true;
+
+        if (simSecondsInmovil < 10) {
+          packet.estado_id = 4;
+          packet.estado_txt = `PRE_ALERTA_INMOVIL (IMPACTO DETECTADO - ${simSecondsInmovil}s)`;
+        } else {
+          packet.estado_id = 5;
+          packet.estado_txt = `🚨 HOMBRE_CAIDO (EMERGENCIA CRÍTICA - ${simSecondsInmovil}s INMÓVIL)`;
+        }
+      }
+
+      renderTelemetry(packet);
+    }, 1000);
+  </script>
+</body>
+</html>
