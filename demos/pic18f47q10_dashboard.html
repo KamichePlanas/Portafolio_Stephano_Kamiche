@@ -2,376 +2,388 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PIC18F47Q10 / 46K22 — Monitor Dual 12864B (ST7920) &amp; KS0108 + DS18B20</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #080c14;
-    --panel: #111827;
-    --panel-alt: #172133;
-    --border: #25344d;
-    --text: #e8effa;
-    --muted: #8ea1bd;
-    --accent: #38bdf8;
-    --accent-green: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
+    --bg: #111620;
+    --bg-deep: #0C1018;
+    --panel: #18202D;
+    --panel-alt: #1F293A;
+    --panel-hover: #263347;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-control: rgba(161, 174, 190, 0.28);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --subtle: #64748B;
+    --accent: #38BDF8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --accent-green: #34D399;
+    --warn: #F59E0B;
+    --danger: #F43F5E;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at top right, #111d33 0%, var(--bg) 55%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg);
     color: var(--text);
-    line-height: 1.45;
-    padding: 16px 20px 30px;
+    line-height: 1.5;
     min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+  .shell { max-width: 1360px; margin: 0 auto; padding: 18px 22px 36px; }
+
+  /* Top App Bar */
   header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     padding: 14px 18px;
-    background: var(--panel);
+    background: rgba(24, 32, 45, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--specular), 0 8px 24px rgba(0, 0, 0, 0.25);
+    animation: riseIn 0.4s var(--ease-out) both;
   }
+  .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+  }
+  .back-link:hover { color: var(--text); border-color: var(--border-control); background: var(--panel-alt); }
   .brand h1 {
-    font-size: 1.12rem;
+    font-size: 1.08rem;
     font-weight: 700;
-    letter-spacing: 0.2px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     flex-wrap: wrap;
   }
   .mcu-pill {
-    font-size: 0.72rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    color: #7dd3fc;
-    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: #7DD3FC;
+    font-weight: 600;
   }
-  .brand p {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tool-group {
+    display: inline-flex;
     align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
   }
   button, select {
     background: var(--panel-alt);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 7px 11px;
+    min-height: 36px;
+    padding: 6px 12px;
     border-radius: 8px;
-    font-size: 0.81rem;
+    font-family: inherit;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: transform 0.14s var(--ease-out), border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
   }
-  button:hover, select:hover { border-color: var(--accent); background: #1e2c44; }
+  button:active { transform: scale(0.96); }
+  .tool-group button, .tool-group select { border-color: transparent; background: transparent; min-height: 32px; }
+  .tool-group button:hover, .tool-group select:hover { background: var(--panel-alt); border-color: transparent; }
+  button:hover, select:hover { border-color: var(--border-control); background: var(--panel-hover); }
   button.primary {
-    background: #0284c7;
-    border-color: #38bdf8;
-    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0B1220;
   }
-  button.primary:hover { background: #0369a1; }
+  button.primary:hover { background: #7DD3FC; border-color: #7DD3FC; }
   button.active-sim {
-    background: rgba(34, 197, 94, 0.16);
-    border-color: var(--accent-green);
-    color: #86efac;
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #6EE7B7;
   }
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
+    gap: 7px;
+    padding: 6px 11px;
     border-radius: 999px;
-    font-size: 0.77rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
     font-weight: 600;
-    background: rgba(143, 161, 184, 0.12);
+    background: var(--bg-deep);
     border: 1px solid var(--border);
+    color: var(--muted);
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--warn);
-  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
   .dot.live { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
 
-  /* Panel desplegable de pines */
+  /* Pinout drawer */
   .pinout-drawer {
     display: none;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--specular);
   }
-  .pinout-drawer.open { display: block; }
-  .pinout-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
-    margin-top: 8px;
-  }
-  .pin-box {
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.79rem;
-  }
-  .pin-box h3 {
-    font-size: 0.82rem;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
+  .pinout-drawer.open { display: block; animation: riseIn 0.25s var(--ease-out) both; }
+  .pinout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+  .pin-box { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.79rem; }
+  .pin-box h3 { font-size: 0.84rem; color: var(--accent); margin-bottom: 6px; }
   .pin-box ul { list-style: none; }
-  .pin-box li { padding: 2px 0; color: var(--muted); }
+  .pin-box li { padding: 3px 0; color: var(--muted); }
   .pin-box li strong { color: var(--text); }
 
+  /* KPI Strip */
   .kpi-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
+  @media (max-width: 960px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .kpi-row { grid-template-columns: 1fr; } }
   .kpi {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--specular);
+    animation: riseIn 0.45s var(--ease-out) both;
   }
+  .kpi:first-child { border-left: 3px solid var(--accent); }
   .kpi .label {
-    font-size: 0.73rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
   .kpi .val {
-    font-size: 1.32rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.45rem;
     font-weight: 700;
-    margin-top: 3px;
+    margin-top: 4px;
     font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
-  .kpi .sub {
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
+  .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
 
+  /* Main Dual Grid */
   .dual-grid {
     display: grid;
-    grid-template-columns: 560px 1fr;
+    grid-template-columns: 548px minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
-  @media (max-width: 1180px) {
-    .dual-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1180px) { .dual-grid { grid-template-columns: 1fr; } }
+
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--specular), 0 10px 28px rgba(0, 0, 0, 0.2);
+    animation: riseIn 0.5s var(--ease-out) both;
+    display: flex;
+    flex-direction: column;
   }
   .card-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 8px;
+    align-items: baseline;
+    margin-bottom: 14px;
+    gap: 10px;
     flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
   }
-  .card-header h2 {
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-  .card-header span {
-    font-size: 0.77rem;
-    color: var(--muted);
-  }
+  .card-header h2 { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+  .card-header span { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--muted); }
 
-  /* Bezel del GLCD 128x64 */
+  /* GLCD Hardware Bezel */
   .glcd-bezel {
-    background: #1a2230;
-    border: 3px solid #2f3f57;
-    border-radius: 10px;
+    background: linear-gradient(180deg, #1E2736 0%, #141B27 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
     padding: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7);
+    gap: 10px;
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.65);
   }
   #glcdCanvas {
-    width: 512px;
-    max-width: 100%;
+    width: 100%;
+    max-width: 512px;
     height: auto;
     image-rendering: pixelated;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.5);
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.65);
   }
   .bezel-leds {
     width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.71rem;
     color: var(--muted);
     padding: 0 4px;
   }
-  .led-group { display: inline-flex; align-items: center; gap: 10px; }
-  .led {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #334155;
-    margin-right: 4px;
-    transition: background 0.1s;
-  }
-  .led.rx-on { background: #22c55e; box-shadow: 0 0 7px #22c55e; }
-  .led.tx-on { background: #f59e0b; box-shadow: 0 0 7px #f59e0b; }
+  .led-group { display: inline-flex; align-items: center; gap: 12px; }
+  .led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #334155; margin-right: 5px; transition: background 0.1s; }
+  .led.rx-on { background: #34D399; box-shadow: 0 0 8px #34D399; }
+  .led.tx-on { background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
 
-  .hw-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .hw-buttons-row3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .hw-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  .hw-buttons-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .hw-buttons button, .hw-buttons-row3 button {
-    padding: 8px 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 0.79rem;
+    min-height: 40px;
+    padding: 8px 10px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
   }
+  .hw-buttons button:hover, .hw-buttons-row3 button:hover { border-color: var(--accent); background: var(--panel-alt); }
 
   .sim-box {
     margin-top: 14px;
-    padding: 12px;
-    background: var(--panel-alt);
+    padding: 14px;
+    background: var(--bg-deep);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 10px;
   }
   .sim-box h3 {
-    font-size: 0.81rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: var(--accent);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-  .sim-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    font-size: 0.79rem;
-    color: var(--muted);
-  }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .sim-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.79rem; color: var(--muted); }
+  .sim-controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
-  /* Grafica Analitica Derecha */
+  /* HiRes Chart */
   .chart-wrap {
     position: relative;
     width: 100%;
-    height: 372px;
-    background: #0c131f;
+    flex: 1;
+    min-height: 390px;
+    background: var(--bg-deep);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
   }
-  #hiResCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+  #hiResCanvas { width: 100%; height: 100%; display: block; }
   #chartTooltip {
     position: absolute;
     pointer-events: none;
-    background: rgba(8, 12, 20, 0.95);
+    background: rgba(12, 16, 24, 0.96);
     border: 1px solid var(--accent);
-    border-radius: 6px;
-    padding: 6px 9px;
-    font-size: 0.76rem;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
     color: var(--text);
     display: none;
     white-space: nowrap;
     z-index: 5;
   }
-  .legend-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 10px;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .legend-bar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
+  /* Console */
   .log-card { margin-top: 16px; }
   #uartLog {
-    background: #070b11;
+    background: var(--bg-deep);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    height: 130px;
+    border-radius: 10px;
+    padding: 12px 14px;
+    height: 136px;
     overflow-y: auto;
-    font-family: Consolas, 'Courier New', monospace;
-    font-size: 0.76rem;
-    color: #93c5fd;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #93C5FD;
+    line-height: 1.55;
   }
-  .log-rx { color: #86efac; }
-  .log-tx { color: #fcd34d; }
-  .log-info { color: #94a3b8; }
+  .log-rx { color: #6EE7B7; }
+  .log-tx { color: #FCD34D; }
+  .log-info { color: #94A3B8; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
-
+<div class="shell">
 <header>
-  <div class="brand">
-    <h1>
-      Monitor Dual GLCD 128×64 + Telemetría Web
-      <span id="mcuPill" class="mcu-pill">PIC18F47Q10 @ 32 MHz</span>
-    </h1>
-    <p>Display 12864B (ST7920 Físico) / LGM12641BS1R (KS0108 Proteus) · DS18B20 (RE0, 12-bit) · INT0/INT1 · UART 9600 8N1</p>
+  <div class="brand-row">
+    <a href="../index.html#demo" class="back-link">&larr; Portafolio</a>
+    <div class="brand">
+      <h1>
+        Monitor Dual GLCD 128×64
+        <span id="mcuPill" class="mcu-pill">PIC18F47Q10 @ 32 MHz</span>
+      </h1>
+      <p>ST7920 / KS0108 · DS18B20 12-bit · INT0/INT1 · UART 9600 8N1</p>
+    </div>
   </div>
   <div class="toolbar">
     <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Gemelo Digital</span></span>
-    <select id="displayProfile" title="Perfil de display">
-      <option value="st7920">Físico: 12864B (ST7920)</option>
-      <option value="ks0108">Proteus: LGM12641BS1R (KS0108)</option>
-    </select>
+    <div class="tool-group">
+      <select id="displayProfile" title="Perfil de display" aria-label="Perfil de display">
+        <option value="st7920">12864B (ST7920)</option>
+        <option value="ks0108">Proteus (KS0108)</option>
+      </select>
+      <button id="btnSimToggle" class="active-sim">Simulador ON</button>
+      <button id="btnPinout">Pines</button>
+      <button id="btnCsv">CSV</button>
+    </div>
     <button id="btnSerial" class="primary">Conectar COM</button>
-    <button id="btnBridge">Puente (:8080)</button>
-    <button id="btnSimToggle" class="active-sim">Simulador ON</button>
-    <button id="btnPinout">Pines 12864B / Proteus</button>
-    <button id="btnCsv">CSV</button>
+    <button id="btnBridge">Puente :8080</button>
   </div>
 </header>
 
@@ -456,21 +468,21 @@
 
     <div class="hw-buttons">
       <button id="btnZoomV" title="Equivalente a presionar BTN0 (RB0/INT0)">
-        🔍 BTN0 (RB0): Zoom Vertical
+        BTN0 (RB0): Zoom Vertical
       </button>
       <button id="btnZoomH" title="Equivalente a presionar BTN1 (RB1/INT1)">
-        ↔️ BTN1 (RB1): Zoom Horizontal
+        BTN1 (RB1): Zoom Horizontal
       </button>
     </div>
     <div class="hw-buttons-row3">
       <button id="btnResetZoom" title="Envía 'Z' para restablecer V0 y H2">
-        🎯 Reset Zoom ('Z')
+        Reset Zoom ('Z')
       </button>
       <button id="btnForceSample" title="Envía 'F' para muestrear de inmediato">
-        ⚡ Lectura ('F')
+        Lectura ('F')
       </button>
       <button id="btnSyncRam" title="Envía 'R' para sincronizar historial RAM">
-        🔄 Sync ('R') / Splash
+        Sync ('R') / Splash
       </button>
     </div>
 
@@ -525,6 +537,7 @@
   </div>
   <div id="uartLog"></div>
 </section>
+</div>
 
 <script>
 /* =========================================================================
@@ -599,9 +612,7 @@ let state = {
   sensorOk: true,
   splashTitle: 'MICROCONTROLADORES',
   members: [
-    'Santa Cruz Maza, Fabrizio Adriano - U202312096',
-    'Pastor Chapo~an, Francisco Javier - U202311922',
-    'Castro Cardenas, Bruno Gabriel - U202410755'
+    'Stephano Kamiche Planas - Ing. Mecatronica UPC'
   ],
   samples: []
 };
@@ -1092,7 +1103,11 @@ document.getElementById('btnBridge').addEventListener('click', () => {
     sendCommandToPic('R');
   };
   eventSource.onmessage = e => handleIncomingJsonLine(e.data);
-  eventSource.onerror = () => logUart('INFO', 'No se detectó tools/serial_bridge.py en localhost:8080.');
+  eventSource.onerror = () => {
+    logUart('INFO', 'No se detectó tools/serial_bridge.py en localhost:8080. Regresando a modo Gemelo Digital.');
+    if (eventSource) { eventSource.close(); eventSource = null; }
+    startSimulator();
+  };
 });
 
 /* =========================================================================
@@ -1152,10 +1167,12 @@ document.getElementById('btnClearHist').addEventListener('click', () => {
 document.getElementById('btnCsv').addEventListener('click', () => {
   let csv = 'seq,tiempo_s,raw_12bit,temperatura_c\n';
   for (const s of state.samples) csv += `${s.seq},${s.t},${s.raw},${s.temp.toFixed(4)}\n`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.href = url;
   a.download = 'telemetria_ds18b20.csv';
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 let simTimer = null, simSeq = 0;

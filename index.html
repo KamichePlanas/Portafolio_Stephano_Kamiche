@@ -2,358 +2,487 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stephano Kamiche Planas | Portafolio de Ingeniería Mecatrónica</title>
-  <meta name="description" content="Portafolio de Ingeniería Mecatrónica de Stephano Kamiche Planas: Automatización Industrial (PLC/HMI), Sistemas Embebidos, Robótica, IoT y Automatización de Procesos con Python e IA." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#141923" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'" />
+  <title>Stephano Kamiche Planas — Ingeniería Mecatrónica</title>
+  <meta name="description" content="Portafolio de Stephano Kamiche Planas (Ing. Mecatrónica, UPC): automatización industrial PLC/HMI, robótica, sistemas embebidos, IoT y análisis de datos." />
+
+  <link rel="canonical" href="https://kamicheplanas.github.io/Portafolio_Stephano_Kamiche/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kamicheplanas.github.io/Portafolio_Stephano_Kamiche/" />
+  <meta property="og:locale" content="es_PE" />
+  <meta property="og:title" content="Stephano Kamiche Planas — Ingeniería Mecatrónica" />
+  <meta property="og:description" content="Automatización industrial PLC/HMI, robótica, embebidos y tableros técnicos validados en hardware real." />
+  <meta property="og:image" content="https://kamicheplanas.github.io/Portafolio_Stephano_Kamiche/assets/img/conida_expo.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Portafolio de Stephano Kamiche Planas",
+        "inLanguage": "es-PE",
+        "description": "Portafolio técnico de Ingeniería Mecatrónica: automatización industrial, robótica, sistemas embebidos, IoT y automatización de procesos."
+      },
+      {
+        "@type": "Person",
+        "name": "Stephano Kamiche Planas",
+        "jobTitle": "Estudiante de Ingeniería Mecatrónica (8.º ciclo)",
+        "email": "mailto:skamichep@gmail.com",
+        "telephone": "+51934871312",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Lima",
+          "addressCountry": "PE"
+        },
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Universidad Peruana de Ciencias Aplicadas (UPC)"
+        },
+        "sameAs": [
+          "https://www.linkedin.com/in/stephano-kamiche-697223310/",
+          "https://github.com/KamichePlanas"
+        ],
+        "knowsAbout": [
+          "Automatización Industrial",
+          "Siemens TIA Portal",
+          "Modbus TCP",
+          "Robótica",
+          "Sistemas Embebidos",
+          "ESP32",
+          "PIC18F",
+          "Control No Lineal",
+          "Python",
+          "Visión Artificial"
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Saltar al contenido</a>
+
   <!-- NAVBAR -->
-  <header class="navbar">
+  <header class="navbar" id="siteHeader">
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     <div class="container nav-inner">
-      <a href="#" class="brand">
-        <span class="brand-dot"></span>
-        <span>Stephano Kamiche</span>
+      <a href="#inicio" class="brand" aria-label="Inicio — Stephano Kamiche Planas">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1C2331" />
+          <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-opacity="0.45" />
+          <g transform="translate(-5.8 0)">
+            <path d="M18 41.5c1.8 2.1 4.6 3.3 8.1 3.3 5.2 0 8.6-2.7 8.6-6.9 0-4.1-2.5-5.9-7.4-7l-2.3-.5c-2.6-.6-3.7-1.4-3.7-2.9 0-1.8 1.7-3 4.2-3 2.5 0 4.3.9 5.5 2.4l3.1-2.4c-1.8-2.3-4.6-3.7-8.5-3.7-5 0-8.4 2.8-8.4 6.8 0 3.9 2.4 5.8 7 6.8l2.4.5c2.8.6 4 1.4 4 3.1 0 1.9-1.7 3.1-4.5 3.1-2.7 0-4.8-1-6.2-2.7l-2.9 3.1z" fill="#F1F5F9" />
+            <path d="M39 20.5h4.2v10.2l8.5-10.2h5.1l-8.8 10.4 9.5 13.6h-5.1l-7.2-10.5-2 2.3v8.2H39V20.5z" fill="#38BDF8" />
+          </g>
+        </svg>
+        <span class="brand-name">Stephano Kamiche</span>
       </a>
-      <nav class="nav-links">
+
+      <nav class="nav-links" aria-label="Navegación principal">
         <a href="#proyectos">Proyectos</a>
-        <a href="#ponencias">Ponencias y Liderazgo</a>
-        <a href="#stack">Stack Técnico</a>
-        <a href="#demo">Demo</a>
+        <a href="#demo">Simulaciones</a>
+        <a href="#ponencias">Ponencias</a>
+        <a href="#stack">Stack</a>
         <a href="#contacto">Contacto</a>
       </nav>
-      <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" target="_blank" class="btn btn-primary btn-sm">
-        Descargar CV
-      </a>
+
+      <div class="nav-actions">
+        <a href="#contacto" class="btn btn-primary btn-sm">
+          Contactar
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Abrir menú de navegación"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <span class="menu-bars" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <aside
+      class="mobile-drawer"
+      id="mobileDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menú de navegación"
+    >
+      <div class="drawer-head">
+        <span class="drawer-title">Navegación</span>
+        <button type="button" class="icon-btn" id="drawerClose" aria-label="Cerrar menú">&times;</button>
+      </div>
+      <nav class="drawer-nav" aria-label="Enlaces principales">
+        <a href="#proyectos" class="drawer-link">Proyectos</a>
+        <a href="#demo" class="drawer-link">Simulaciones y Demos</a>
+        <a href="#ponencias" class="drawer-link">Ponencias y Liderazgo</a>
+        <a href="#stack" class="drawer-link">Stack Técnico</a>
+        <a href="#contacto" class="drawer-link">Contacto</a>
+      </nav>
+      <div class="drawer-foot">
+        <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" target="_blank" rel="noopener" class="btn btn-primary btn-block">
+          Descargar CV (PDF)
+        </a>
+        <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener" class="btn btn-outline btn-block">
+          LinkedIn
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <main id="main-content">
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero" id="inicio">
       <div class="container hero-grid">
-        <div>
-          <div class="status-badge">
-            <span class="status-pulse"></span>
-            <span>8.º Ciclo Ing. Mecatrónica UPC • Lima, Perú</span>
-          </div>
-          <h1>
-            Automatización, <span>Robótica</span>,<br />
-            Embebidos y Datos.
+        <div class="hero-copy">
+          <p class="hero-kicker hero-stagger" style="--stagger: 0">Prácticas Pre-Profesionales · Mecatrónica 8.º ciclo (UPC) · Lima · Inglés B2</p>
+          <h1 class="hero-stagger" style="--stagger: 1">
+            Automatización industrial, robótica y embebidos validados en hardware real.
           </h1>
-          <p class="hero-sub">
-            Diseño y construyo sistemas reales de punta a punta: desde manipuladores SCARA con IA, control no lineal (Doble Cascada PD / Hamiltoniano) y PLCs Siemens TIA Portal, hasta servidores IoT en Proxmox/Linux y automatización de procesos con Python, Excel Avanzado, SQL y CRM.
+          <p class="hero-sub hero-stagger" style="--stagger: 2">
+            Paso del esquemático y la simulación al equipo funcionando en campo: PLCs Siemens TIA Portal (Modbus TCP/HMI), microcontroladores ESP32/PIC, visión artificial con Python y tableros técnicos en Excel y SQL. Disponibilidad inmediata (30 h/semana).
           </p>
-          <div class="hero-actions">
-            <a href="#proyectos" class="btn btn-primary">Explorar Proyectos</a>
-            <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" target="_blank" class="btn btn-outline">Ver CV</a>
-            <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
-          </div>
-          <div class="metrics-grid">
-            <div class="metric-card">
-              <div class="metric-val"><span>+40</span></div>
-              <div class="metric-label">Miembros activos liderados (GRU)</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-val"><span>&gt;85%</span></div>
-              <div class="metric-label">Ahorro en hardware (+S/300 &rarr; $10)</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-val"><span>4</span></div>
-              <div class="metric-label">Ponencias (CONIDA, UNAC, CONEIMERA)</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-val"><span>10+</span></div>
-              <div class="metric-label">Sistemas electromecánicos e IoT</div>
-            </div>
+          <div class="hero-actions hero-stagger" style="--stagger: 3">
+            <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" download="Stephano_Kamiche_CV_Ingenieria.pdf" class="btn btn-primary">Descargar CV (PDF)</a>
+            <a href="#proyectos" class="btn btn-outline">Ver proyectos y demos</a>
+            <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener" class="text-link">LinkedIn &#8599;</a>
+            <a href="https://github.com/KamichePlanas" target="_blank" rel="noopener" class="text-link">GitHub &#8599;</a>
           </div>
         </div>
 
-        <div class="hero-visual">
-          <div class="hero-frame" id="heroSlideshow">
-            <div class="hero-slide-wrap">
-              <img id="heroSlideImg" src="assets/img/conida_expo.jpg" alt="Stephano Kamiche exponiendo el Brazo SCARA en CONIDA" />
-              <button class="slide-nav slide-prev" id="heroPrev" aria-label="Anterior">&#8249;</button>
-              <button class="slide-nav slide-next" id="heroNext" aria-label="Siguiente">&#8250;</button>
-              <div class="slide-dots" id="heroDots"></div>
-            </div>
-            <div class="hero-caption">
-              <div>
-                <strong id="heroSlideTitle">Expositor Técnico STEM — CONIDA</strong><br />
-                <span id="heroSlideSub">Agencia Espacial del Perú • Brazo SCARA (Mar 2026)</span>
-              </div>
-              <span class="tag" id="heroSlideTag">STEM</span>
-            </div>
+        <figure class="hero-figure hero-stagger" style="--stagger: 2">
+          <div class="hero-photo-frame">
+            <img
+              src="assets/img/conida_expo.webp"
+              alt="Stephano Kamiche presentando el brazo robótico SCARA en CONIDA, Agencia Espacial del Perú"
+              width="1280"
+              height="954"
+              fetchpriority="high"
+            />
           </div>
-        </div>
+          <figcaption class="hero-figcaption">
+            <span>Exposición técnica del brazo SCARA en CONIDA — Agencia Espacial del Perú</span>
+            <span class="mono">Mar 2026</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PROOF STRIP -->
+    <section class="proof-band" aria-label="Indicadores verificables">
+      <div class="container">
+        <dl class="proof-grid">
+          <div class="proof-item reveal" style="--delay: 0ms">
+            <dt>Miembros activos liderados en GRU</dt>
+            <dd data-count="40" data-prefix="+">+40</dd>
+          </div>
+          <div class="proof-item reveal" style="--delay: 70ms">
+            <dt>Ahorro en PCB GRU ensamblado y producido (+S/300 a USD $10)</dt>
+            <dd data-count="85" data-prefix="&gt;" data-suffix="%">&gt;85%</dd>
+          </div>
+          <div class="proof-item reveal" style="--delay: 140ms">
+            <dt>Ponencias técnicas (CONIDA, UNAC, CONEIMERA)</dt>
+            <dd data-count="4">4</dd>
+          </div>
+          <div class="proof-item reveal" style="--delay: 210ms">
+            <dt>Casos técnicos con evidencia y simuladores web</dt>
+            <dd data-count="7">7</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
     <!-- PROYECTOS -->
-    <section id="proyectos">
+    <section id="proyectos" class="section-light">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head">
           <div>
-            <span class="section-tag">// 01. Portafolio de Ingeniería</span>
-            <h2>Proyectos Construidos y Validados</h2>
+            <h2>Proyectos construidos y validados</h2>
+            <p class="section-lead">Cada ficha incluye evidencia física, arquitectura y galería técnica.</p>
           </div>
-          <div class="filter-bar">
-            <button class="filter-btn active" data-filter="all">Todos</button>
-            <button class="filter-btn" data-filter="robotica">Robótica &amp; Control</button>
-            <button class="filter-btn" data-filter="automatizacion">Automatización &amp; IoT</button>
-            <button class="filter-btn" data-filter="embebidos">Embebidos &amp; Hardware</button>
-            <button class="filter-btn" data-filter="datos">Datos, CRM &amp; IA</button>
+          <div class="filter-bar" role="group" aria-label="Filtrar proyectos por especialidad">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Todos (7)</button>
+            <button type="button" class="filter-btn" data-filter="automatizacion" aria-pressed="false">Automatización e Industria</button>
+            <button type="button" class="filter-btn" data-filter="embebidos" aria-pressed="false">Embebidos y Control</button>
+            <button type="button" class="filter-btn" data-filter="datos" aria-pressed="false">Datos, Costos e IA</button>
           </div>
+          <span class="sr-only" id="projectsLive" aria-live="polite"></span>
         </div>
 
         <div class="projects-grid" id="projectsGrid"></div>
       </div>
     </section>
 
-    <!-- PONENCIAS Y LIDERAZGO -->
-    <section id="ponencias">
+    <!-- BANDA OSCURA: SIMULACIONES Y DEMOS -->
+    <section id="demo" class="section-dark">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head section-head-dark">
           <div>
-            <span class="section-tag">// 02. Impacto, Divulgación y Dirección</span>
-            <h2>Ponencias, Congresos y Liderazgo</h2>
-          </div>
-        </div>
-
-        <div class="split-grid">
-          <div class="feature-card">
-            <img src="assets/img/coneimera_team.jpg" alt="Directiva Steel Royal UPC en CONEIMERA Trujillo" />
-            <div class="feature-content">
-              <div class="feature-meta">CONEIMERA TRUJILLO (AGO 2025) • CONEIMERA HUANCAYO 2027</div>
-              <h3>Congresos Nacionales y Representación UPC</h3>
-              <ul>
-                <li><strong>CONEIMERA Trujillo 2025:</strong> Ponente de paper científico, expositor de póster con el brazo SCARA agroindustrial y participante de la Hackathon.</li>
-                <li><strong>Embajador Oficial UPC – CONEIMERA Huancayo 2027 (Oct 2026 – Presente):</strong> Captación de ponentes universitarios, gestión de la delegación estudiantil y representación institucional.</li>
-                <li><strong>Steel Royal UPC (Mar 2024 – Dic 2025):</strong> Coordinador de Proyectos Aplicados a la Industria (robots Delta, SCARA, rovers, sockets comerciales y cotizaciones internacionales).</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <img src="assets/img/unac_expo.jpg" alt="Stephano Kamiche exponiendo Robot Hexápodo 18 DOF en HGR Fest UNAC" />
-            <div class="feature-content">
-              <div class="feature-meta">CONIDA • HGR FEST UNAC • FABLAB UPC • GRU (+40 ACTIVOS)</div>
-              <h3>Divulgación Técnica, FabLab UPC y Dirección</h3>
-              <ul>
-                <li><strong>Ponencias y Presentación Ejecutiva con FabLab UPC (2026):</strong> Articulación institucional, gestión de presupuestos anuales, bases de datos de importaciones y exposiciones técnicas junto al FabLab UPC liderando el Grupo de Robótica UPC (+40 estudiantes activos en 5 áreas).</li>
-                <li><strong>HGR Fest – UNAC (Nov 2026):</strong> Ponencia técnica sobre cinemática multieje, marcha y control IoT en un robot hexápodo de 18 DOF.</li>
-                <li><strong>Lógica Secuencial y Hardware Digital (Nov 2026):</strong> Ponencia sobre diseño en compuertas lógicas discretas y timers binarios sin microcontroladores.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="timeline-list">
-          <div class="timeline-item">
-            <div class="date">FEB 2026 – SEP 2026</div>
-            <h4>Subdirectiva Summit Syn (Precursor de GRU)</h4>
-            <p>Coordinador de Robótica e Investigación. Mentoría y docencia práctica a ingresantes en robótica de competencia y maquetas industriales, cerrando la brecha teórico-práctica.</p>
-          </div>
-          <div class="timeline-item">
-            <div class="date">NOV 2026 – PRESENTE</div>
-            <h4>Investigación en Humanoides (NAO) &amp; Cloud AI</h4>
-            <p>Estudio cinemático bípedo e integración de sensores locales con servidores en la nube y modelos de IA para interacción humano-robot (HRI).</p>
-          </div>
-          <div class="timeline-item">
-            <div class="date">AGO 2023 – DIC 2023</div>
-            <h4>IEEE EMBS UPC — Miembro Voluntario</h4>
-            <p>Participación en mesas técnicas interdisciplinarias de biomecánica y prótesis de asistencia; prácticas de adquisición de señales mioeléctricas (EMG).</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STACK TÉCNICO -->
-    <section id="stack">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag">// 03. Herramientas y Tecnologías</span>
-            <h2>Stack Técnico</h2>
-          </div>
-        </div>
-
-        <div class="skills-grid">
-          <div class="skill-box">
-            <h3>Automatización Industrial &amp; IoT</h3>
-            <div class="tags">
-              <span class="tag">Siemens TIA Portal</span>
-              <span class="tag">Ladder / SCL-C</span>
-              <span class="tag">Modbus TCP</span>
-              <span class="tag">HMI</span>
-              <span class="tag">RS485</span>
-              <span class="tag">MQTT</span>
-              <span class="tag">SONOFF</span>
-              <span class="tag">Sensores Industriales</span>
-              <span class="tag">Proxmox (Linux VMs)</span>
-              <span class="tag">Servidores Locales (HTML/IP)</span>
-            </div>
-          </div>
-
-          <div class="skill-box">
-            <h3>Embebidos &amp; Hardware</h3>
-            <div class="tags">
-              <span class="tag">C / C++</span>
-              <span class="tag">Assembler</span>
-              <span class="tag">Teensy 4.1</span>
-              <span class="tag">ESP32 / ESP32-S3</span>
-              <span class="tag">PIC18F47Q10 / 57Q43</span>
-              <span class="tag">Raspberry Pi</span>
-              <span class="tag">MPLAB X</span>
-              <span class="tag">GLCD KS0108</span>
-              <span class="tag">I2C / UART / SPI</span>
-              <span class="tag">Lógica Digital Discreta</span>
-            </div>
-          </div>
-
-          <div class="skill-box">
-            <h3>Datos, Procesos &amp; IA</h3>
-            <div class="tags">
-              <span class="tag">Excel Avanzado (Macquarie)</span>
-              <span class="tag">Python</span>
-              <span class="tag">SQL (Básico)</span>
-              <span class="tag">Dashboards</span>
-              <span class="tag">CRM Automatizado</span>
-              <span class="tag">Skills IA (Gemini/Antigravity)</span>
-              <span class="tag">OpenCV</span>
-              <span class="tag">TensorFlow</span>
-              <span class="tag">YOLO</span>
-              <span class="tag">MATLAB</span>
-              <span class="tag">Git (Básico)</span>
-            </div>
-          </div>
-
-          <div class="skill-box">
-            <h3>Manufactura &amp; Gestión</h3>
-            <div class="tags">
-              <span class="tag">Fusion 360 (CAD/CAM/Eagle)</span>
-              <span class="tag">Impresión 3D (FDM)</span>
-              <span class="tag">Pocket CNC</span>
-              <span class="tag">Moldes en Silicona</span>
-              <span class="tag">Proteus</span>
-              <span class="tag">Presupuestos (BOM)</span>
-              <span class="tag">Importaciones</span>
-              <span class="tag">Gestión de Proveedores</span>
-              <span class="tag">Inglés B2</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SIMULACIONES EN VIDEO -->
-    <section id="demo">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag">// 04. Simulaciones y Control Dinámico</span>
-            <h2>Simulaciones en Acción</h2>
+            <h2>Simulaciones y gemelos digitales</h2>
+            <p class="section-lead">Validación dinámica en MATLAB y demos web interactivas ejecutables desde el navegador.</p>
           </div>
         </div>
 
         <div class="videos-grid">
-          <div class="video-card">
-            <video controls muted loop playsinline preload="metadata" poster="assets/img/pendulo_plot.jpg">
+          <article class="video-card reveal" style="--delay: 0ms">
+            <video controls muted loop playsinline preload="metadata" poster="assets/img/pendulo_plot.webp">
               <source src="assets/video/sim_pendulo_doble.mp4" type="video/mp4" />
             </video>
             <div class="video-card-body">
-              <div class="feature-meta">DOBLE CASCADA PD • 500 HZ • ESP32-S3</div>
-              <h3>Péndulo Doble Invertido (RK4 Real)</h3>
-              <p>Simulación no lineal RK4 exacta con masas del CAD, asignación de polos (Doble Cascada PD), energía hamiltoniana y rechazo de perturbaciones.</p>
+              <p class="video-meta">Doble Cascada PD · 500 Hz · ESP32 DevKit V1</p>
+              <h3>Péndulo Doble Invertido</h3>
+              <p>Modelado dinámico en MATLAB y control digital a 500 Hz para levantamiento automático y estabilización en los 4 estados de equilibrio.</p>
             </div>
-          </div>
+          </article>
 
-          <div class="video-card">
-            <video controls muted loop playsinline preload="metadata" poster="assets/img/pendulo_rail.jpg">
+          <article class="video-card reveal" style="--delay: 80ms">
+            <video controls muted loop playsinline preload="metadata" poster="assets/img/pendulo_rail.webp">
               <source src="assets/video/sim_pendulo_simple.mp4" type="video/mp4" />
             </video>
             <div class="video-card-body">
-              <div class="feature-meta">PD EN CASCADA + SWING-UP • RIEL LINEAL</div>
+              <p class="video-meta">Laboratorio vs. MATLAB · Cascada PD @ 500 Hz</p>
               <h3>Péndulo Simple Invertido</h3>
-              <p>Estabilización angular y retorno a referencia de posición del carro móvil frente a impulsos externos mediante lazos PD en cascada.</p>
+              <p>Comparativa lado a lado (37 s): prueba física real frente a la simulación en MATLAB (Swing-Up Hamiltoniano, descenso controlado y estabilización).</p>
             </div>
-          </div>
+          </article>
 
-          <div class="video-card">
-            <video controls muted loop playsinline preload="metadata" poster="assets/img/hexapod_cad.jpg">
+          <article class="video-card reveal" style="--delay: 160ms">
+            <video controls muted loop playsinline preload="metadata" poster="assets/img/hexapod_cad.webp">
               <source src="assets/video/sim_hexapodo.mp4" type="video/mp4" />
             </video>
             <div class="video-card-body">
-              <div class="feature-meta">18-DOF V2 • BÉZIER + SSM</div>
+              <p class="video-meta">18-DOF V2 · Bézier + SSM</p>
               <h3>Robot Hexápodo Omnidireccional</h3>
-              <p>Cinemática inversa 3-DOF por extremidad, marcha trípode coordinada y proyección del polígono verde de sustentación activa (SSM).</p>
+              <p>Cinemática inversa 3-DOF por extremidad, marcha trípode coordinada y proyección del polígono de sustentación activa (SSM).</p>
             </div>
+          </article>
+        </div>
+
+        <div class="demos-header">
+          <h3>Demos web interactivas</h3>
+          <p>Simuladores locales en HTML/JS que replican la lógica de telemetría y control de cada proyecto.</p>
+        </div>
+
+        <div class="demos-grid">
+          <article class="demo-card reveal" style="--delay: 0ms">
+            <p class="demo-meta">PLC · Modbus TCP</p>
+            <h4>Planta de Balanceo de Tanques (HMI)</h4>
+            <p>Gemelo digital de dos tanques acoplados con bomba, electroválvula, setpoint y mapa de registros Modbus TCP.</p>
+            <a href="demos/sim_tanques_hmi.html" target="_blank" rel="noopener" class="demo-link">Abrir simulador de tanques &#8594;</a>
+          </article>
+
+          <article class="demo-card reveal" style="--delay: 80ms">
+            <p class="demo-meta">PIC18F47Q10 @ 32 MHz · UART/JSON</p>
+            <h4>Monitoreo GLCD + Telemetría Web</h4>
+            <p>Interfaz dual de pantalla gráfica KS0108 y sincronización serial UART/JSON hacia un panel web en tiempo real.</p>
+            <a href="demos/pic18f47q10_dashboard.html" target="_blank" rel="noopener" class="demo-link">Abrir dashboard PIC18F47Q10 &#8594;</a>
+          </article>
+
+          <article class="demo-card reveal" style="--delay: 160ms">
+            <p class="demo-meta">ESP32 Wearable · MAX30102 + MPU6050</p>
+            <h4>Telemetría para Bomberos (Bíceps)</h4>
+            <p>Fusión sensorial de BPM/SpO₂, postura, alerta PASS de hombre caído, mapa GPS y simulador de escenarios.</p>
+            <a href="demos/bomberos_dashboard.html" target="_blank" rel="noopener" class="demo-link">Abrir dashboard de bomberos &#8594;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PONENCIAS Y LIDERAZGO -->
+    <section id="ponencias" class="section-light">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Ponencias, congresos y liderazgo</h2>
+            <p class="section-lead">Divulgación técnica, coordinación de equipos universitarios y representación institucional.</p>
           </div>
         </div>
 
-        <div class="timeline-list" style="margin-top: 24px;">
-          <div class="timeline-item">
-            <div class="date">DEMO WEB INTERACTIVA • PLC / MODBUS TCP</div>
-            <h4>Planta de Balanceo de Tanques (HMI)</h4>
-            <p style="margin-bottom: 12px;">Gemelo digital interactivo en HTML de la planta de dos tanques acoplados con bomba, electroválvula, setpoint y registros Modbus TCP.</p>
-            <a href="demos/sim_tanques_hmi.html" target="_blank" class="btn btn-outline btn-sm">Abrir Simulador de Tanques &rarr;</a>
+        <div class="editorial-split">
+          <article class="editorial-card reveal" style="--delay: 0ms">
+            <div class="editorial-media">
+              <img
+                src="assets/img/coneimera_team.webp"
+                alt="Directiva Steel Royal UPC en CONEIMERA Trujillo"
+                width="1280"
+                height="960"
+                loading="lazy"
+              />
+            </div>
+            <div class="editorial-body">
+              <p class="meta-line">CONEIMERA Trujillo 2025 · CONEIMERA Huancayo 2027</p>
+              <h3>Congresos nacionales y representación UPC</h3>
+              <ul>
+                <li><strong>CONEIMERA Trujillo (Ago 2025):</strong> Expositor de póster técnico con el brazo SCARA agroindustrial y participante de la Hackathon.</li>
+                <li><strong>Embajador Oficial UPC – CONEIMERA Huancayo 2027 (Oct 2026 – Presente):</strong> Captación de ponentes universitarios, gestión de la delegación estudiantil y representación institucional.</li>
+                <li><strong>Steel Royal UPC (Mar 2024 – Dic 2025):</strong> Coordinador de Proyectos Aplicados a la Industria (robots Delta, SCARA, rovers, sockets comerciales y cotizaciones internacionales).</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="editorial-card reveal" style="--delay: 100ms">
+            <div class="editorial-media">
+              <img
+                src="assets/img/unac_expo.webp"
+                alt="Stephano Kamiche exponiendo el robot hexápodo de 18 DOF en HGR Fest UNAC"
+                width="960"
+                height="1280"
+                class="focal-top"
+                loading="lazy"
+              />
+            </div>
+            <div class="editorial-body">
+              <p class="meta-line">CONIDA · HGR Fest UNAC · FabLab UPC · GRU (+40 activos)</p>
+              <h3>Divulgación técnica, FabLab UPC y dirección</h3>
+              <ul>
+                <li><strong>Grupo de Robótica UPC y FabLab UPC (2026):</strong> Articulación institucional, gestión de presupuestos anuales, bases de datos de importaciones y exposiciones técnicas liderando +40 estudiantes en 5 áreas.</li>
+                <li><strong>HGR Fest – UNAC (Nov 2026):</strong> Ponencia técnica sobre cinemática multieje, marcha trípode y control IoT en un robot hexápodo de 18 DOF.</li>
+                <li><strong>Lógica Secuencial y Hardware Digital (Nov 2026):</strong> Ponencia sobre diseño en compuertas lógicas discretas y timers binarios sin microcontroladores.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <ol class="timeline-strip">
+          <li class="timeline-entry reveal" style="--delay: 0ms">
+            <span class="meta-line">Feb 2026 – Sep 2026</span>
+            <h4>Subdirectiva Summit Syn (Precursor de GRU)</h4>
+            <p>Coordinador de Robótica e Investigación. Mentoría y docencia práctica a ingresantes en robótica de competencia y maquetas industriales.</p>
+          </li>
+          <li class="timeline-entry reveal" style="--delay: 80ms">
+            <span class="meta-line">Nov 2026 – Presente</span>
+            <h4>Investigación en Humanoides (NAO) y Cloud AI</h4>
+            <p>Estudio cinemático bípedo e integración de sensores locales con servidores en la nube y modelos de IA para interacción humano-robot (HRI).</p>
+          </li>
+          <li class="timeline-entry reveal" style="--delay: 160ms">
+            <span class="meta-line">Ago 2023 – Dic 2023</span>
+            <h4>IEEE EMBS UPC — Miembro Voluntario</h4>
+            <p>Participación en mesas técnicas de biomecánica y prótesis de asistencia; prácticas de adquisición de señales mioeléctricas (EMG).</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- STACK TÉCNICO -->
+    <section id="stack" class="section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Stack técnico</h2>
+            <p class="section-lead">Herramientas aplicadas en proyectos físicos, simulaciones y operación de procesos.</p>
           </div>
-          <div class="timeline-item">
-            <div class="date">DEMO WEB INTERACTIVA • PIC18F47Q10 @ 32 MHZ</div>
-            <h4>Termómetro GLCD KS0108 + Telemetría Web</h4>
-            <p style="margin-bottom: 12px;">Espejo exacto 128×64 del GLCD Samsung KS0108, sensor DS18B20 (12-bit), gráfica analítica en tiempo real y consola UART/JSON.</p>
-            <a href="demos/pic18f47q10_dashboard.html" target="_blank" class="btn btn-outline btn-sm">Abrir Dashboard PIC18F47Q10 &rarr;</a>
+        </div>
+
+        <div class="stack-matrix reveal">
+          <div class="stack-row">
+            <h3>Automatización Industrial e IoT</h3>
+            <p class="stack-items">Siemens TIA Portal · Ladder / SCL-C · Modbus TCP · HMI · RS485 · MQTT · SONOFF · Sensores Industriales · Proxmox (Linux VMs) · Servidores locales HTML/IP</p>
           </div>
-          <div class="timeline-item">
-            <div class="date">DEMO WEB INTERACTIVA • ESP32 WEARABLE</div>
-            <h4>Telemetría para Bomberos (Bíceps)</h4>
-            <p style="margin-bottom: 12px;">Fusión sensorial MAX30102 (BPM/SpO₂), MPU6050 (postura y alerta PASS), mapa GPS en tiempo real y simulador de escenarios.</p>
-            <a href="demos/bomberos_dashboard.html" target="_blank" class="btn btn-outline btn-sm">Abrir Dashboard Bomberos &rarr;</a>
+          <div class="stack-row">
+            <h3>Embebidos y Hardware</h3>
+            <p class="stack-items">C / C++ · Assembler · Teensy 4.1 · ESP32 (DevKit V1 / WROOM-32) · PIC18F47Q10 / 57Q43 · Raspberry Pi · MPLAB X · GLCD KS0108 · I2C / UART / SPI · Lógica Digital Discreta</p>
+          </div>
+          <div class="stack-row">
+            <h3>Datos, Procesos e IA</h3>
+            <p class="stack-items">Excel Avanzado (Macquarie) · Python · SQL · Dashboards de Costos/BOM · CRM · Automatización de flujos (APIs / n8n) · OpenCV · TensorFlow · YOLO · MATLAB · Git</p>
+          </div>
+          <div class="stack-row">
+            <h3>Manufactura y Gestión</h3>
+            <p class="stack-items">Fusion 360 (CAD/CAM/Eagle) · Autodesk Inventor · Ansys (FEA) · Impresión 3D (FDM) · Proteus · Presupuestos (BOM) · Importaciones · Gestión de Proveedores · Inglés B2</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- CONTACTO -->
-    <section id="contacto">
+    <section id="contacto" class="section-light">
       <div class="container">
-        <div class="contact-box">
-          <span class="section-tag">// 05. Contacto</span>
-          <h2>¿Buscas un practicante que construya y automatice desde el día 1?</h2>
-          <p>
-            Disponible para prácticas pre-profesionales (8.º ciclo) en áreas de Automatización Industrial, Sistemas Embebidos/IoT, Ingeniería de Procesos, Supply Chain o Tecnología en Lima, Perú.
-          </p>
-          <div class="contact-links">
-            <a href="mailto:skamichep@gmail.com" class="btn btn-primary">skamichep@gmail.com</a>
-            <a href="tel:+51934871312" class="btn btn-outline">(+51) 934 871 312</a>
-            <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
-            <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" target="_blank" class="btn btn-outline">Ver CV</a>
+        <div class="contact-panel reveal">
+          <div class="contact-copy">
+            <p class="meta-line">Disponibilidad Inmediata · 30 h/semana · Lima (Presencial / Híbrido) · Inglés B2</p>
+            <h2>¿Buscas practicante de automatización, embebidos o mejora de procesos?</h2>
+            <p>
+              Estudiante de 8.º ciclo de Ingeniería Mecatrónica (UPC). Escríbeme por WhatsApp o correo para coordinar una entrevista técnica de 15 minutos o revisar cualquiera de los prototipos y simuladores en detalle.
+            </p>
           </div>
+          <div class="contact-actions">
+            <a href="https://wa.me/51934871312?text=Hola%20Stephano%2C%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20coordinar%20una%20entrevista." target="_blank" rel="noopener" class="btn btn-primary">Escribir por WhatsApp</a>
+            <button type="button" class="btn btn-outline" id="copyEmailBtn" data-email="skamichep@gmail.com">Copiar correo</button>
+            <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" download="Stephano_Kamiche_CV_Ingenieria.pdf" class="btn btn-outline">Descargar CV</a>
+            <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+            <a href="https://github.com/KamichePlanas" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+          </div>
+          <span class="sr-only" id="copyEmailLive" aria-live="polite"></span>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      © 2026 Stephano Kamiche Planas • Ingeniería Mecatrónica — Lima, Perú
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Stephano Kamiche Planas · Ingeniería Mecatrónica — Lima, Perú</p>
+      <div class="footer-links">
+        <a href="mailto:skamichep@gmail.com">Correo</a>
+        <a href="https://www.linkedin.com/in/stephano-kamiche-697223310/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/KamichePlanas" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/docs/Stephano_Kamiche_CV_Ingenieria.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+        <button type="button" class="footer-text-btn" id="openLegalBtn">Privacidad y aviso legal</button>
+      </div>
     </div>
   </footer>
 
-  <!-- MODAL LIGHTBOX -->
-  <div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true">
+  <!-- MODAL DE PROYECTO -->
+  <div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-box">
-      <button class="modal-close" id="modalClose" aria-label="Cerrar">&times;</button>
-      <img id="modalMainImg" class="modal-gallery-main" src="" alt="" />
-      <div class="modal-thumbs" id="modalThumbs"></div>
+      <div class="modal-topbar">
+        <span class="meta-line" id="modalDate"></span>
+        <button type="button" class="icon-btn" id="modalClose" aria-label="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-stage">
+        <button type="button" class="stage-nav stage-prev" id="modalPrev" aria-label="Imagen anterior">&#8249;</button>
+        <img id="modalMainImg" class="modal-gallery-main" src="" alt="" />
+        <button type="button" class="stage-nav stage-next" id="modalNext" aria-label="Imagen siguiente">&#8250;</button>
+      </div>
+      <div class="modal-thumbs" id="modalThumbs" role="region" aria-label="Miniaturas del proyecto" tabindex="0"></div>
       <div class="modal-content">
-        <div class="feature-meta" id="modalDate"></div>
         <h3 id="modalTitle"></h3>
-        <div class="tags" id="modalTags" style="margin-top: 10px;"></div>
+        <div class="tags" id="modalTags"></div>
         <ul id="modalDetails"></ul>
+        <div class="modal-links" id="modalLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LEGAL / PRIVACIDAD (LEY N.° 29733) -->
+  <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle" aria-hidden="true">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-topbar">
+        <span class="meta-line">Transparencia · Ley N.° 29733 (Perú)</span>
+        <button type="button" class="icon-btn" id="legalClose" aria-label="Cerrar aviso legal">&times;</button>
+      </div>
+      <div class="modal-content">
+        <h3 id="legalTitle">Privacidad, cookies y uso del portafolio</h3>
+        <ul>
+          <li><strong>Sin cookies de rastreo ni publicidad:</strong> Este sitio es un portafolio estático informativo; no instala cookies publicitarias, píxeles de seguimiento ni analítica de terceros.</li>
+          <li><strong>Datos de contacto (Ley N.° 29733):</strong> Si te comunicas voluntariamente por correo electrónico o teléfono, tus datos se emplean únicamente para responder consultas profesionales o de reclutamiento. Puedes ejercer derechos ARCO escribiendo a <a href="mailto:skamichep@gmail.com" class="inline-link">skamichep@gmail.com</a>.</li>
+          <li><strong>Propiedad intelectual:</strong> Los diseños CAD, fotografías de laboratorio, códigos y simulaciones presentados corresponden a proyectos académicos, de investigación y desarrollo propios o en equipo debidamente acreditados.</li>
+        </ul>
       </div>
     </div>
   </div>
