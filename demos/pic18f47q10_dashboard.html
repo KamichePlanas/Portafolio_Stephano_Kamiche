@@ -10,22 +10,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #1C1917;
-    --bg-deep: #14110F;
-    --panel: #292524;
-    --panel-alt: #35302E;
-    --panel-hover: #423B38;
-    --border: rgba(255, 245, 235, 0.10);
-    --border-control: rgba(181, 172, 165, 0.36);
-    --specular: inset 0 1px 0 rgba(255, 248, 240, 0.05);
-    --text: #FAF9F6;
-    --muted: #B5ACA5;
-    --subtle: #968D86;
-    --accent: #FB923C;
-    --accent-soft: rgba(251, 146, 60, 0.14);
-    --accent-green: #34D399;
-    --warn: #FBBF24;
-    --danger: #F43F5E;
+    /* Paleta MPLAB X IDE Dark (Microchip) */
+    --bg: #1E1F22;
+    --bg-deep: #18191C;
+    --panel: #2B2D30;
+    --panel-alt: #323539;
+    --panel-hover: #3B3E44;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-control: rgba(157, 160, 168, 0.36);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --text: #DFE1E5;
+    --muted: #9DA0A8;
+    --subtle: #6F737A;
+    --accent: #3574F0;
+    --accent-bright: #548AF7;
+    --accent-soft: rgba(53, 116, 240, 0.16);
+    --microchip-red: #E1251B;
+    --accent-green: #57965C;
+    --warn: #E0A82E;
+    --danger: #E1251B;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,13 +57,14 @@
     justify-content: space-between;
     gap: 14px;
     padding: 14px 18px;
-    background: rgba(41, 37, 36, 0.92);
+    background: rgba(43, 45, 48, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-top: 2px solid var(--microchip-red);
+    border-radius: 12px;
     margin-bottom: 16px;
-    box-shadow: var(--specular), 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--specular), 0 8px 24px rgba(0, 0, 0, 0.28);
     animation: riseIn 0.4s var(--ease-out) both;
   }
   .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -93,9 +97,9 @@
     font-size: 0.7rem;
     padding: 3px 8px;
     border-radius: 6px;
-    background: var(--accent-soft);
-    border: 1px solid rgba(251, 146, 60, 0.36);
-    color: #FDBA74;
+    background: rgba(225, 37, 27, 0.16);
+    border: 1px solid rgba(225, 37, 27, 0.45);
+    color: #FCA5A5;
     font-weight: 600;
   }
   .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
@@ -130,13 +134,13 @@
   button.primary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #18100A;
+    color: #FFFFFF;
   }
-  button.primary:hover { background: #FDBA74; border-color: #FDBA74; }
+  button.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
   button.active-sim {
-    background: rgba(52, 211, 153, 0.16);
-    border-color: rgba(52, 211, 153, 0.4);
-    color: #6EE7B7;
+    background: rgba(87, 150, 92, 0.20);
+    border-color: rgba(87, 150, 92, 0.55);
+    color: #8FD195;
   }
   .badge {
     display: inline-flex;
@@ -241,15 +245,15 @@
 
   /* GLCD Hardware Bezel */
   .glcd-bezel {
-    background: linear-gradient(180deg, #35302E 0%, #221E1C 100%);
-    border: 1px solid rgba(255, 245, 235, 0.14);
-    border-radius: 12px;
+    background: linear-gradient(180deg, #323539 0%, #232528 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
     padding: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.65);
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.6);
   }
   #glcdCanvas {
     width: 100%;

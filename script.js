@@ -109,7 +109,8 @@ const PROJECTS = [
       "Diseño CAD de planta de tanques acoplados con bomba, electroválvula y canaletas DIN; lógica de control en Siemens TIA Portal (Ladder/SCL), Modbus TCP, HMI propia y despliegue IoT en Proxmox.",
     tags: ["Siemens TIA Portal", "Ladder / SCL", "Modbus TCP", "HMI", "Proxmox"],
     images: [
-      "assets/img/tanques_cad.webp"
+      "assets/img/tanques_cad.webp",
+      "assets/img/dashboard_tanques_hmi.webp"
     ],
     details: [
       "Diseño CAD de banco industrial de balanceo de tanques integrando depósitos duales, electroválvula, bomba, sensórica de nivel y canaletas eléctricas DIN.",

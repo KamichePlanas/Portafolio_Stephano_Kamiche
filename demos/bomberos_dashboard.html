@@ -11,19 +11,20 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #1C1917;
-      --bg-alt: #161311;
-      --panel: #292524;
-      --panel-elevated: #35302E;
-      --hairline: rgba(255, 245, 235, 0.10);
-      --border-control: rgba(181, 172, 165, 0.38);
-      --text: #FAF9F6;
-      --muted: #B5ACA5;
+      /* Paleta #2: Antracita + Rojo Señal (Braun / Nothing / Emergencias) */
+      --bg: #16171A;
+      --bg-alt: #101114;
+      --panel: #202226;
+      --panel-elevated: #2A2D33;
+      --hairline: rgba(255, 255, 255, 0.09);
+      --border-control: rgba(212, 212, 216, 0.34);
+      --text: #FAFAFA;
+      --muted: #A1A1AA;
       --green: #34D399;
-      --blue: #FB923C;
-      --amber: #FBBF24;
+      --blue: #EF4444;
+      --amber: #F59E0B;
       --orange: #F97316;
-      --red: #F43F5E;
+      --red: #EF4444;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -110,9 +111,9 @@
     .btn:active:not(:disabled) { transform: scale(0.96); }
 
     .btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #0B1220;
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
     }
 
     .btn.danger {
@@ -144,7 +145,7 @@
 
     .state-0 { background: rgba(161, 174, 190, 0.12); border-color: var(--muted); color: var(--muted); }
     .state-1 { background: rgba(52, 211, 153, 0.14); border-color: var(--green); color: #6EE7B7; }
-    .state-2 { background: rgba(56, 189, 248, 0.14); border-color: var(--blue); color: #7DD3FC; }
+    .state-2 { background: rgba(212, 212, 216, 0.10); border-color: #D4D4D8; color: #FAFAFA; }
     .state-3 { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #FCD34D; }
     .state-4 { background: rgba(251, 146, 60, 0.20); border-color: var(--orange); color: #FDBA74; }
     .state-5 {
@@ -262,8 +263,8 @@
     }
 
     .seg-group .btn.active {
-      background: var(--blue);
-      color: #0B1220;
+      background: var(--red);
+      color: #FFFFFF;
     }
 
     .seg-group .btn.danger.active {
@@ -306,7 +307,7 @@
       padding: 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
-      color: #FDBA74;
+      color: #E4E4E7;
       overflow-x: auto;
       max-height: 310px;
     }
@@ -590,7 +591,7 @@
       ppgCtx.strokeStyle = 'rgba(255,255,255,0.06)';
       ppgCtx.beginPath(); ppgCtx.moveTo(0, h * 0.6); ppgCtx.lineTo(w, h * 0.6); ppgCtx.stroke();
 
-      ppgCtx.strokeStyle = currentStateId >= 4 ? '#F43F5E' : (currentStateId === 3 ? '#FBBF24' : '#FB923C');
+      ppgCtx.strokeStyle = currentStateId >= 4 ? '#EF4444' : (currentStateId === 3 ? '#F59E0B' : '#E4E4E7');
       ppgCtx.lineWidth = 2;
       ppgCtx.beginPath();
       ppgBuf.forEach((v, i) => {
