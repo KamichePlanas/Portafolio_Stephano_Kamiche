@@ -10,21 +10,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #111620;
-    --bg-deep: #0C1018;
-    --panel: #18202D;
-    --panel-alt: #1F293A;
-    --panel-hover: #263347;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-control: rgba(161, 174, 190, 0.28);
-    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    --text: #F1F5F9;
-    --muted: #94A3B8;
-    --subtle: #64748B;
-    --accent: #38BDF8;
-    --accent-soft: rgba(56, 189, 248, 0.12);
+    --bg: #1C1917;
+    --bg-deep: #14110F;
+    --panel: #292524;
+    --panel-alt: #35302E;
+    --panel-hover: #423B38;
+    --border: rgba(255, 245, 235, 0.10);
+    --border-control: rgba(181, 172, 165, 0.36);
+    --specular: inset 0 1px 0 rgba(255, 248, 240, 0.05);
+    --text: #FAF9F6;
+    --muted: #B5ACA5;
+    --subtle: #968D86;
+    --accent: #FB923C;
+    --accent-soft: rgba(251, 146, 60, 0.14);
     --accent-green: #34D399;
-    --warn: #F59E0B;
+    --warn: #FBBF24;
     --danger: #F43F5E;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -54,7 +54,7 @@
     justify-content: space-between;
     gap: 14px;
     padding: 14px 18px;
-    background: rgba(24, 32, 45, 0.88);
+    background: rgba(41, 37, 36, 0.92);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border);
@@ -94,8 +94,8 @@
     padding: 3px 8px;
     border-radius: 6px;
     background: var(--accent-soft);
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    color: #7DD3FC;
+    border: 1px solid rgba(251, 146, 60, 0.36);
+    color: #FDBA74;
     font-weight: 600;
   }
   .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
@@ -130,9 +130,9 @@
   button.primary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #0B1220;
+    color: #18100A;
   }
-  button.primary:hover { background: #7DD3FC; border-color: #7DD3FC; }
+  button.primary:hover { background: #FDBA74; border-color: #FDBA74; }
   button.active-sim {
     background: rgba(52, 211, 153, 0.16);
     border-color: rgba(52, 211, 153, 0.4);
@@ -241,8 +241,8 @@
 
   /* GLCD Hardware Bezel */
   .glcd-bezel {
-    background: linear-gradient(180deg, #1E2736 0%, #141B27 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, #35302E 0%, #221E1C 100%);
+    border: 1px solid rgba(255, 245, 235, 0.14);
     border-radius: 12px;
     padding: 12px;
     display: flex;

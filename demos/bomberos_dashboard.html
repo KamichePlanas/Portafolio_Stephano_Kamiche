@@ -11,18 +11,18 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #141923;
-      --bg-alt: #10151F;
-      --panel: #1C2331;
-      --panel-elevated: #222B3C;
-      --hairline: rgba(255, 255, 255, 0.09);
-      --border-control: rgba(161, 174, 190, 0.36);
-      --text: #F1F5F9;
-      --muted: #A1AEBE;
+      --bg: #1C1917;
+      --bg-alt: #161311;
+      --panel: #292524;
+      --panel-elevated: #35302E;
+      --hairline: rgba(255, 245, 235, 0.10);
+      --border-control: rgba(181, 172, 165, 0.38);
+      --text: #FAF9F6;
+      --muted: #B5ACA5;
       --green: #34D399;
-      --blue: #38BDF8;
-      --amber: #F59E0B;
-      --orange: #FB923C;
+      --blue: #FB923C;
+      --amber: #FBBF24;
+      --orange: #F97316;
       --red: #F43F5E;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -306,7 +306,7 @@
       padding: 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
-      color: #7DD3FC;
+      color: #FDBA74;
       overflow-x: auto;
       max-height: 310px;
     }
@@ -590,7 +590,7 @@
       ppgCtx.strokeStyle = 'rgba(255,255,255,0.06)';
       ppgCtx.beginPath(); ppgCtx.moveTo(0, h * 0.6); ppgCtx.lineTo(w, h * 0.6); ppgCtx.stroke();
 
-      ppgCtx.strokeStyle = currentStateId >= 4 ? '#F43F5E' : (currentStateId === 3 ? '#F59E0B' : '#38BDF8');
+      ppgCtx.strokeStyle = currentStateId >= 4 ? '#F43F5E' : (currentStateId === 3 ? '#FBBF24' : '#FB923C');
       ppgCtx.lineWidth = 2;
       ppgCtx.beginPath();
       ppgBuf.forEach((v, i) => {

@@ -11,15 +11,77 @@ function escHtml(str) {
 
 const PROJECTS = [
   {
+    id: "pendulos",
+    folderCode: "01 · CONTROL NO LINEAL",
+    title: "Control No Lineal @ 500 Hz: Péndulo Doble y Simple Invertido",
+    date: "Ago 2026 – Nov 2026",
+    maturity: "Prototipo físico + Simulación",
+    categories: ["embebidos", "automatizacion"],
+    focal: "center 38%",
+    summary:
+      "Último proyecto de control avanzado: modelado físico en MATLAB e implementación sobre banco real (motor BLDC + encoders + ESP32 DevKit V1) con control digital en Doble Cascada PD a 500 Hz y swing-up Hamiltoniano.",
+    tags: ["Doble Cascada PD", "500 Hz (Ts=2ms)", "MATLAB", "ESP32 DevKit V1", "Motor BLDC", "Swing-Up"],
+    images: [
+      "assets/img/pendulo_doble_real.webp",
+      "assets/img/pendulo_rail.webp",
+      "assets/img/pendulo_rig.webp",
+      "assets/img/pendulo_plot.webp"
+    ],
+    video: {
+      src: "assets/video/sim_pendulo_doble.mp4",
+      poster: "assets/img/pendulo_plot.webp",
+      label: "Simulación dinámica MATLAB · Doble Cascada PD @ 500 Hz"
+    },
+    details: [
+      "Péndulo Doble (Oct – Nov 2026): Modelado dinámico completo (masas, longitudes e inercias reales) y control digital en Doble Cascada PD a 500 Hz sobre ESP32 DevKit V1 para los 4 estados de equilibrio.",
+      "Péndulo Simple (Ago – Sep 2026): Banco físico en perfil de aluminio con transmisión por correa y encoders; maniobra de swing-up Hamiltoniano y control PD en cascada validado frente a simulación MATLAB.",
+      "Validación experimental de rechazo a perturbaciones mecánicas dentro de los límites físicos reales del riel y actuador."
+    ],
+    links: [
+      { label: "Ver comparativa y simulaciones", url: "#demo", external: false }
+    ]
+  },
+  {
+    id: "hexapodo",
+    folderCode: "02 · ROBÓTICA 18 DOF",
+    title: "Robot Hexápodo Omnidireccional 18 DOF (V2) e IoT",
+    date: "Nov 2026",
+    maturity: "CAD V2 + Simulación Bézier",
+    categories: ["embebidos", "automatizacion"],
+    focal: "center center",
+    summary:
+      "Diseño CAD V2 de robot caminante de 6 extremidades con cinemática inversa paramétrica 3-DOF por pata, marcha trípode coordinada con trayectorias Bézier, proyección SSM e IoT. Presentado en HGR Fest (UNAC).",
+    tags: ["18 DOF", "Cinemática Inversa", "Bézier + SSM", "IoT", "Ponencia UNAC"],
+    images: [
+      "assets/img/hexapod_cad.webp",
+      "assets/img/unac_expo.webp",
+      "assets/img/mano_bionica.webp"
+    ],
+    video: {
+      src: "assets/video/sim_hexapodo.mp4",
+      poster: "assets/img/hexapod_cad.webp",
+      label: "Simulación cinemática 18-DOF · Marcha trípode y polígono SSM"
+    },
+    details: [
+      "Iteración CAD V2 optimizada para rigidez estructural y distribución de cargas en un robot caminante de 6 patas articuladas (18 grados de libertad).",
+      "Programación de cinemática inversa paramétrica, marcha trípode coordinada con curvas Bézier y proyección del polígono de sustentación activa (SSM).",
+      "Presentado como ponencia técnica en el HGR Fest de la Universidad Nacional del Callao (UNAC, Nov 2026). Complementado con desarrollo previo de mano biónica modular de 23 DOF (PIC18F57Q43)."
+    ],
+    links: [
+      { label: "Ver simulación en sección Demos", url: "#demo", external: false }
+    ]
+  },
+  {
     id: "scara",
+    folderCode: "03 · SCARA / VISIÓN IA",
     title: "Brazo Robótico SCARA con Visión Artificial e IA",
     date: "Mar 2024 – Mar 2026",
     maturity: "Prototipo físico validado",
     categories: ["automatizacion", "embebidos", "datos"],
     focal: "center 30%",
     summary:
-      "Manipulador industrial diseñado desde cero con cinemática directa e inversa en Python + C (PIC18F57Q43) y clasificación agroindustrial de manzanas con OpenCV, TensorFlow y YOLO.",
-    tags: ["Python", "C", "PIC18F57Q43", "OpenCV", "TensorFlow", "YOLO", "Fusion 360"],
+      "Manipulador industrial diseñado desde cero con cinemática directa/inversa en Python + C (PIC18F57Q43) y clasificación agroindustrial de manzanas con OpenCV, TensorFlow y YOLO.",
+    tags: ["Python", "PIC18F57Q43", "OpenCV", "TensorFlow", "YOLO", "Fusion 360"],
     images: [
       "assets/img/scara_apple.webp",
       "assets/img/scara_full.webp",
@@ -29,7 +91,7 @@ const PROJECTS = [
       "assets/img/coneimera_team.webp"
     ],
     details: [
-      "Fase I (Mar – Ago 2024): Diseño mecánico completo, manufactura en impresión 3D con gripper adaptable, GUI en Python para cinemática directa e inversa y etapa de control/drivers en C sobre PIC18F57Q43.",
+      "Fase I (Mar – Ago 2024): Diseño mecánico completo, manufactura en impresión 3D con gripper adaptable, GUI en Python para cinemática directa e inversa y drivers en C sobre PIC18F57Q43.",
       "Fase II (Ene – Ago 2025): Integración de visión artificial e IA (OpenCV, TensorFlow y YOLO) para detección y clasificación cualitativa de manzanas en tiempo real.",
       "Validación externa: Presentado como póster técnico en CONEIMERA Trujillo (Ago 2025) y expuesto en CONIDA – Agencia Espacial del Perú (Mar 2026)."
     ],
@@ -37,20 +99,21 @@ const PROJECTS = [
   },
   {
     id: "tanques_plc",
-    title: "Automatización Industrial: Balanceo de Tanques (PLC / HMI / Modbus TCP)",
+    folderCode: "04 · PLC / MODBUS HMI",
+    title: "Balanceo de Tanques Industrial (PLC / HMI / Modbus TCP)",
     date: "Ago 2026 – Nov 2026",
     maturity: "CAD + Gemelo Digital HMI",
     categories: ["automatizacion"],
     focal: "center center",
     summary:
       "Diseño CAD de planta de tanques acoplados con bomba, electroválvula y canaletas DIN; lógica de control en Siemens TIA Portal (Ladder/SCL), Modbus TCP, HMI propia y despliegue IoT en Proxmox.",
-    tags: ["Siemens TIA Portal", "Ladder / SCL", "Modbus TCP", "HMI Propia", "Proxmox / Linux"],
+    tags: ["Siemens TIA Portal", "Ladder / SCL", "Modbus TCP", "HMI", "Proxmox"],
     images: [
       "assets/img/tanques_cad.webp"
     ],
     details: [
       "Diseño CAD de banco industrial de balanceo de tanques integrando depósitos duales, electroválvula, bomba, sensórica de nivel y canaletas eléctricas DIN.",
-      "Programación de la lógica de control en Siemens TIA Portal (Ladder y C), integración de sensores industriales, comunicación Modbus TCP y desarrollo de una interfaz HMI propia.",
+      "Programación de la lógica de control en Siemens TIA Portal (Ladder y C), integración de sensores industriales, comunicación Modbus TCP y desarrollo de interfaz HMI propia.",
       "Complementado con despliegue de servidores locales IoT on-premise en máquinas virtuales con Proxmox sobre Linux (nodos ESP32/Raspberry Pi e interfaces web por IP local)."
     ],
     links: [
@@ -59,6 +122,7 @@ const PROJECTS = [
   },
   {
     id: "kioscos",
+    folderCode: "05 · RS485 / CAMPO",
     title: "Kioscos IA: Control RS485, Ingeniería Inversa y Tablero DIN",
     date: "Ago 2025 – Dic 2025",
     maturity: "Hardware comercial / campo",
@@ -66,7 +130,7 @@ const PROJECTS = [
     focal: "center 35%",
     summary:
       "Arquitectura PC–lockers inteligentes vía RS485 con telemetría/logs por canal aplicando ingeniería inversa a placa de 16 canales, más domótica SONOFF/MQTT y protección eléctrica en tablero DIN.",
-    tags: ["RS485", "Ingeniería Inversa", "Telemetría/Logs", "SONOFF / MQTT", "Tablero DIN", "BOM"],
+    tags: ["RS485", "Ingeniería Inversa", "SONOFF / MQTT", "Tablero DIN", "BOM"],
     images: [
       "assets/img/kioscos_totem.webp",
       "assets/img/kioscos_pcb.webp",
@@ -81,60 +145,16 @@ const PROJECTS = [
     links: []
   },
   {
-    id: "costos_bom",
-    title: "Motor de Costos/BOM Multi-Proveedor y CRM Automatizado",
-    date: "2026",
-    maturity: "Herramienta operativa",
-    categories: ["datos", "automatizacion"],
-    focal: "left top",
-    summary:
-      "Sistema de optimización de compras y costos de manufactura en Excel Avanzado, Python y SQL que compara automáticamente precios entre 4 proveedores locales (SAISAC, Tesla, Intech, Bracsan).",
-    tags: ["Excel Avanzado", "Python", "SQL", "BOM / Costos", "CRM", "Automatización"],
-    images: [
-      "assets/img/dashboard_costos.webp"
-    ],
-    details: [
-      "Motor de selección automática de precio óptimo multi-proveedor (SAISAC, Tesla, Intech, Bracsan) gestionando un BOM real de S/ 1,055.90 y 5,826 g distribuidos en 11 camas de impresión 3D.",
-      "Estructurado como base de un CRM técnico para seguimiento de cotizaciones, materiales y tiempos de fabricación.",
-      "Automatización de reportes y flujos de trabajo con Python, Excel Avanzado (Macquarie) y APIs para reducir trabajo manual repetitivo."
-    ],
-    links: []
-  },
-  {
-    id: "pendulos",
-    title: "Control No Lineal @ 500 Hz: Péndulo Simple y Doble Invertido",
-    date: "Ago 2026 – Nov 2026",
-    maturity: "Prototipo físico + MATLAB",
-    categories: ["embebidos", "automatizacion"],
-    focal: "center 38%",
-    summary:
-      "Modelado físico en MATLAB e implementación en banco de pruebas real (motor BLDC + encoders + ESP32 DevKit V1) con control digital en Doble Cascada PD @ 500 Hz y swing-up Hamiltoniano.",
-    tags: ["Doble Cascada PD", "500 Hz (Ts=2ms)", "MATLAB", "ESP32 DevKit V1", "Motor BLDC", "Swing-Up"],
-    images: [
-      "assets/img/pendulo_doble_real.webp",
-      "assets/img/pendulo_rail.webp",
-      "assets/img/pendulo_rig.webp",
-      "assets/img/pendulo_plot.webp"
-    ],
-    details: [
-      "Péndulo Simple (Ago – Sep 2026): Banco físico en perfil de aluminio con transmisión por correa y encoders; maniobra de swing-up y control PD en cascada validado frente a simulación MATLAB.",
-      "Péndulo Doble (Oct – Nov 2026): Modelado dinámico completo (masas, longitudes e inercias reales) y control digital en Doble Cascada PD a 500 Hz sobre ESP32 DevKit V1 para los 4 estados de equilibrio.",
-      "Validación experimental de rechazo a perturbaciones mecánicas dentro de los límites físicos reales del riel y actuador."
-    ],
-    links: [
-      { label: "Ver simulaciones en video", url: "#demo", external: false }
-    ]
-  },
-  {
     id: "embebidos_gru",
-    title: "Placa GRU (>85% ahorro) y Telemetría Embebida (PIC18F / ESP32)",
+    folderCode: "06 · PCB GRU / IOT",
+    title: "Placa GRU (>85% ahorro) y Telemetría (PIC18F / ESP32)",
     date: "2025 – Presente",
-    maturity: "Hardware + Telemetría Web",
+    maturity: "PCBA + Telemetría Web",
     categories: ["embebidos", "datos"],
     focal: "center center",
     summary:
-      "Coordinación de placa propietaria GRU (Teensy 4.1, ahorro >85%), monitoreo en tiempo real PIC18F47Q10 + GLCD KS0108 + UART/JSON, firmware comercial en Assembler y wearable ESP32 para bomberos.",
-    tags: ["Teensy 4.1 (GRU)", "PIC18F47Q10", "ESP32 Wearable", "GLCD KS0108", "Assembler", "UART/JSON"],
+      "PCB totalmente ensamblado y producido para Teensy 4.1 (ahorro >85%), monitor PIC18F47Q10 + GLCD KS0108 + UART/JSON, firmware en Assembler y wearable ESP32 para bomberos.",
+    tags: ["PCBA Teensy 4.1", "PIC18F47Q10", "ESP32 Wearable", "GLCD KS0108", "Assembler"],
     images: [
       "assets/img/dashboard_bomberos.webp",
       "assets/img/dashboard_pic_glcd.webp",
@@ -151,30 +171,62 @@ const PROJECTS = [
     ]
   },
   {
-    id: "robotica_articulada",
-    title: "Robótica Articulada I+D: Hexápodo 18 DOF (UNAC) y Mano Biónica 23 DOF",
-    date: "Ago 2025 – Nov 2026",
-    maturity: "CAD V2 + Impresión 3D",
-    categories: ["embebidos", "automatizacion"],
-    focal: "center center",
+    id: "costos_bom",
+    folderCode: "07 · COSTOS / CRM",
+    title: "Motor de Costos/BOM Multi-Proveedor y CRM Automatizado",
+    date: "2026",
+    maturity: "Herramienta operativa",
+    categories: ["datos", "automatizacion"],
+    focal: "left top",
     summary:
-      "Robot hexápodo omnidireccional de 18 DOF con cinemática inversa, marcha trípode Bézier e IoT (ponencia HGR Fest UNAC) y mano biónica modular de 23 DOF traductora de voz a señas (PIC18F57Q43).",
-    tags: ["18 DOF Hexápodo", "23 DOF Mano Biónica", "Cinemática Inversa", "Fusion 360", "I2C / UART", "Ponencia UNAC"],
+      "Sistema de optimización de compras y costos de manufactura en Excel Avanzado, Python y SQL que compara automáticamente precios entre 4 proveedores locales (SAISAC, Tesla, Intech, Bracsan).",
+    tags: ["Excel Avanzado", "Python", "SQL", "BOM / Costos", "CRM"],
     images: [
-      "assets/img/hexapod_cad.webp",
-      "assets/img/mano_bionica.webp",
-      "assets/img/cad_3dprint.webp",
-      "assets/img/unac_expo.webp"
+      "assets/img/dashboard_costos.webp"
     ],
     details: [
-      "Hexápodo 18 DOF V2 (Nov 2026): Diseño CAD optimizado, cinemática inversa paramétrica, marcha trípode con trayectorias Bézier, proyección del polígono de sustentación (SSM) y control IoT; presentado en HGR Fest – UNAC.",
-      "Mano Biónica 23 DOF (Ago – Dic 2025): Diseño modular en Fusion 360 e impresión 3D FDM accionada por tendones y servos, con traducción de voz a señas sobre PIC18F57Q43 (buses I2C/UART)."
+      "Motor de selección automática de precio óptimo multi-proveedor (SAISAC, Tesla, Intech, Bracsan) gestionando un BOM real de S/ 1,055.90 y 5,826 g distribuidos en 11 camas de impresión 3D.",
+      "Estructurado como base de un CRM técnico para seguimiento de cotizaciones, materiales y tiempos de fabricación.",
+      "Automatización de reportes y flujos de trabajo con Python, Excel Avanzado (Macquarie) y APIs para reducir trabajo manual repetitivo."
     ],
-    links: [
-      { label: "Ver simulación del Hexápodo", url: "#demo", external: false }
-    ]
+    links: []
   }
 ];
+
+const HERO_SLIDES = [
+  {
+    img: "assets/img/pendulo_doble_real.webp",
+    focal: "center 35%",
+    title: "Control No Lineal @ 500 Hz — Péndulo Doble",
+    sub: "Doble Cascada PD en ESP32 DevKit V1 + motor BLDC"
+  },
+  {
+    img: "assets/img/unac_expo.webp",
+    focal: "center 20%",
+    title: "Robot Hexápodo 18 DOF — Ponencia HGR Fest UNAC",
+    sub: "Cinemática inversa 3-DOF, marcha trípode Bézier e IoT"
+  },
+  {
+    img: "assets/img/conida_expo.webp",
+    focal: "center 32%",
+    title: "Brazo Robótico SCARA — Exposición en CONIDA",
+    sub: "Agencia Espacial del Perú · Visión Artificial YOLO/TensorFlow"
+  },
+  {
+    img: "assets/img/kioscos_totem.webp",
+    focal: "center 35%",
+    title: "Kioscos IA — Control RS485 y Tablero DIN",
+    sub: "Ingeniería inversa 16 canales, telemetría y domótica MQTT"
+  },
+  {
+    img: "assets/img/dashboard_bomberos.webp",
+    focal: "center center",
+    title: "Telemetría Wearable ESP32 para Bomberos",
+    sub: "Fusión sensorial MAX30102 + MPU6050 + alerta PASS + GPS"
+  }
+];
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const backgroundRegions = [
   document.getElementById("siteHeader"),
@@ -198,6 +250,9 @@ const modalTitle = document.getElementById("modalTitle");
 const modalDate = document.getElementById("modalDate");
 const modalTags = document.getElementById("modalTags");
 const modalDetails = document.getElementById("modalDetails");
+const modalVideoWrap = document.getElementById("modalVideoWrap");
+const modalVideoLabel = document.getElementById("modalVideoLabel");
+const modalVideo = document.getElementById("modalVideo");
 const modalLinks = document.getElementById("modalLinks");
 
 // Legal modal elements
@@ -264,6 +319,10 @@ function closeActiveDialog(restoreFocus = true) {
   const closing = activeDialog;
   activeDialog = null;
 
+  if (closing === projectModal && modalVideo) {
+    modalVideo.pause();
+  }
+
   closing.classList.remove("open");
   closing.setAttribute("aria-hidden", "true");
   document.body.classList.remove("dialog-open");
@@ -280,7 +339,155 @@ function closeActiveDialog(restoreFocus = true) {
 }
 
 // ==========================================
-// RENDER PROJECTS (Asymmetric Editorial Grid)
+// HERO ANIMATED CAROUSEL (Pointer Events 1:1)
+// ==========================================
+const heroCarousel = document.getElementById("heroCarousel");
+const heroSlideWrap = document.getElementById("heroSlideWrap");
+const heroSlideImg = document.getElementById("heroSlideImg");
+const heroSlideTitle = document.getElementById("heroSlideTitle");
+const heroSlideSub = document.getElementById("heroSlideSub");
+const heroDots = document.getElementById("heroDots");
+const heroPrev = document.getElementById("heroPrev");
+const heroNext = document.getElementById("heroNext");
+const heroProgressBar = document.getElementById("heroProgressBar");
+
+let heroIdx = 0;
+let heroTimer = null;
+const HERO_INTERVAL = 4800;
+
+function restartHeroProgress() {
+  if (!heroProgressBar) return;
+  heroProgressBar.style.transition = "none";
+  heroProgressBar.style.transform = "scaleX(0)";
+  if (prefersReducedMotion) return;
+  void heroProgressBar.offsetWidth;
+  heroProgressBar.style.transition = `transform ${HERO_INTERVAL}ms linear`;
+  heroProgressBar.style.transform = "scaleX(1)";
+}
+
+function showHeroSlide(index, immediate = false) {
+  if (!heroSlideImg) return;
+  heroIdx = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+  const s = HERO_SLIDES[heroIdx];
+
+  const applySlide = () => {
+    heroSlideImg.src = s.img;
+    heroSlideImg.alt = s.title;
+    heroSlideImg.style.objectPosition = s.focal || "center center";
+    if (heroSlideTitle) heroSlideTitle.textContent = s.title;
+    if (heroSlideSub) heroSlideSub.textContent = s.sub;
+    heroSlideImg.style.opacity = "1";
+  };
+
+  if (prefersReducedMotion || immediate) {
+    applySlide();
+  } else {
+    heroSlideImg.style.opacity = "0.22";
+    setTimeout(applySlide, 140);
+  }
+
+  if (heroDots) {
+    heroDots.querySelectorAll(".carousel-dot").forEach((dot, i) => {
+      const active = i === heroIdx;
+      dot.classList.toggle("active", active);
+      dot.setAttribute("aria-selected", String(active));
+    });
+  }
+  restartHeroProgress();
+}
+
+function startHeroAutoplay() {
+  if (prefersReducedMotion) return;
+  clearInterval(heroTimer);
+  restartHeroProgress();
+  heroTimer = setInterval(() => showHeroSlide(heroIdx + 1), HERO_INTERVAL);
+}
+
+function stopHeroAutoplay() {
+  clearInterval(heroTimer);
+  if (heroProgressBar) {
+    heroProgressBar.style.transition = "none";
+  }
+}
+
+if (heroDots && heroSlideImg) {
+  HERO_SLIDES.forEach((s, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `Ver slide ${i + 1}: ${s.title}`);
+    dot.setAttribute("aria-selected", String(i === 0));
+    dot.addEventListener("click", () => {
+      showHeroSlide(i);
+      startHeroAutoplay();
+    });
+    heroDots.appendChild(dot);
+  });
+
+  if (heroPrev) {
+    heroPrev.addEventListener("click", () => {
+      showHeroSlide(heroIdx - 1);
+      startHeroAutoplay();
+    });
+  }
+  if (heroNext) {
+    heroNext.addEventListener("click", () => {
+      showHeroSlide(heroIdx + 1);
+      startHeroAutoplay();
+    });
+  }
+
+  if (heroSlideWrap) {
+    let dragStartX = null;
+    let pointerId = null;
+
+    const resetHeroDrag = () => {
+      dragStartX = null;
+      pointerId = null;
+      heroSlideImg.style.transform = "";
+    };
+
+    heroSlideWrap.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragStartX = e.clientX;
+      pointerId = e.pointerId;
+      heroSlideWrap.setPointerCapture(pointerId);
+      stopHeroAutoplay();
+    });
+
+    heroSlideWrap.addEventListener("pointermove", (e) => {
+      if (dragStartX === null || e.pointerId !== pointerId || prefersReducedMotion) return;
+      const dx = e.clientX - dragStartX;
+      heroSlideImg.style.transform = `translateX(${Math.max(-36, Math.min(36, dx * 0.25))}px)`;
+    });
+
+    heroSlideWrap.addEventListener("pointerup", (e) => {
+      if (dragStartX === null || e.pointerId !== pointerId) return;
+      const dx = e.clientX - dragStartX;
+      resetHeroDrag();
+      if (Math.abs(dx) > 40) {
+        showHeroSlide(dx < 0 ? heroIdx + 1 : heroIdx - 1);
+      }
+      startHeroAutoplay();
+    });
+
+    heroSlideWrap.addEventListener("pointercancel", () => { resetHeroDrag(); startHeroAutoplay(); });
+    heroSlideWrap.addEventListener("lostpointercapture", resetHeroDrag);
+    window.addEventListener("blur", resetHeroDrag);
+  }
+
+  if (heroCarousel) {
+    heroCarousel.addEventListener("mouseenter", stopHeroAutoplay);
+    heroCarousel.addEventListener("mouseleave", startHeroAutoplay);
+  }
+
+  showHeroSlide(0, true);
+  startHeroAutoplay();
+}
+
+// ==========================================
+// RENDER PROJECTS (1 Featured + 3x2 Folders)
 // ==========================================
 function renderProjects(filter = "all") {
   if (!grid) return;
@@ -292,12 +499,28 @@ function renderProjects(filter = "all") {
 
   list.forEach((p, idx) => {
     const isFeatured = filter === "all" && idx === 0;
-    const card = document.createElement("article");
-    card.className = "project-card card-enter" + (isFeatured ? " project-card--featured" : "");
-    card.style.setProperty("--card-delay", `${Math.min(idx, 5) * 55}ms`);
+    const folder = document.createElement("div");
+    folder.className = "project-folder card-enter" + (isFeatured ? " project-folder--featured" : "");
+    folder.style.setProperty("--card-delay", `${Math.min(idx, 6) * 55}ms`);
 
-    const photoCountLabel = `${p.images.length} ${p.images.length === 1 ? "imagen" : "imágenes"}`;
     const hasDemo = p.links && p.links.some((l) => l.external);
+    const hasVideo = Boolean(p.video);
+    const badgeParts = [`${p.images.length} ${p.images.length === 1 ? "imagen" : "imágenes"}`];
+    if (hasVideo) badgeParts.push("Simulación MP4");
+    if (hasDemo) badgeParts.push("Demo web");
+
+    const mediaHtml =
+      isFeatured && p.video
+        ? `<video autoplay muted loop playsinline preload="metadata" poster="${escHtml(p.video.poster)}">
+             <source src="${escHtml(p.video.src)}" type="video/mp4" />
+           </video>`
+        : `<img
+             src="${escHtml(p.images[0])}"
+             alt="${escHtml(p.title)}"
+             style="object-position: ${escHtml(p.focal || "center center")}"
+             loading="lazy"
+           />`;
+
     const highlightsHtml = isFeatured
       ? `<ul class="project-highlights">${p.details
           .slice(0, 2)
@@ -305,42 +528,46 @@ function renderProjects(filter = "all") {
           .join("")}</ul>`
       : "";
 
-    card.innerHTML = `
-      <div class="project-thumb">
-        <img
-          src="${escHtml(p.images[0])}"
-          alt="${escHtml(p.title)}"
-          style="object-position: ${escHtml(p.focal || "center center")}"
-          loading="lazy"
-        />
-        <span class="project-meta-overlay">${escHtml(photoCountLabel)}${hasDemo ? " · Demo web" : ""}</span>
-      </div>
-      <div class="project-body">
-        <div>
-          <span class="meta-line">${escHtml(p.date)}</span>
-          <span class="project-maturity">· ${escHtml(p.maturity)}</span>
+    const ctaText = hasDemo
+      ? "Abrir folder y demo"
+      : hasVideo
+      ? "Abrir folder y simulación"
+      : "Abrir folder técnico";
+
+    folder.innerHTML = `
+      <div class="folder-tab" aria-hidden="true">${escHtml(p.folderCode)}</div>
+      <article class="project-card${isFeatured ? " project-card--featured" : ""}">
+        <div class="project-thumb">
+          ${mediaHtml}
+          <span class="project-meta-overlay">${escHtml(badgeParts.join(" · "))}</span>
         </div>
-        <h3>${escHtml(p.title)}</h3>
-        <p>${escHtml(p.summary)}</p>
-        ${highlightsHtml}
-        <div class="tags">
-          ${p.tags
-            .slice(0, isFeatured ? 7 : 4)
-            .map((t) => `<span class="tag">${escHtml(t)}</span>`)
-            .join("")}
+        <div class="project-body">
+          <div>
+            <span class="meta-line">${escHtml(p.date)}</span>
+            <span class="project-maturity">· ${escHtml(p.maturity)}</span>
+          </div>
+          <h3>${escHtml(p.title)}</h3>
+          <p>${escHtml(p.summary)}</p>
+          ${highlightsHtml}
+          <div class="tags">
+            ${p.tags
+              .slice(0, isFeatured ? 6 : 3)
+              .map((t) => `<span class="tag">${escHtml(t)}</span>`)
+              .join("")}
+          </div>
+          <div class="project-footer">
+            <button type="button" class="project-trigger" aria-label="${escHtml(ctaText)}: ${escHtml(p.title)}">
+              <span>${escHtml(ctaText)}</span>
+              <span class="project-arrow" aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
         </div>
-        <div class="project-footer">
-          <button type="button" class="project-trigger" aria-label="Ver arquitectura y evidencia de ${escHtml(p.title)}">
-            <span>${hasDemo ? "Ver ficha y demo interactiva" : "Ver arquitectura y evidencia"}</span>
-            <span class="project-arrow" aria-hidden="true">&#8594;</span>
-          </button>
-        </div>
-      </div>
+      </article>
     `;
 
-    const trigger = card.querySelector(".project-trigger");
+    const trigger = folder.querySelector(".project-trigger");
     trigger.addEventListener("click", () => openProjectModal(p, trigger));
-    grid.appendChild(card);
+    grid.appendChild(folder);
   });
 
   if (projectsLive) {
@@ -349,7 +576,7 @@ function renderProjects(filter = "all") {
 }
 
 // ==========================================
-// PROJECT MODAL & GALLERY
+// PROJECT MODAL & GALLERY + INTEGRATED VIDEO
 // ==========================================
 function setModalImage(index) {
   if (!currentModalImages.length) return;
@@ -368,7 +595,7 @@ function openProjectModal(project, triggerEl) {
   currentModalImgIdx = 0;
 
   modalTitle.textContent = project.title;
-  modalDate.textContent = `${project.date} · ${project.maturity}`;
+  modalDate.textContent = `${project.folderCode} · ${project.date} · ${project.maturity}`;
   modalMainImg.src = project.images[0];
   modalMainImg.alt = project.title;
 
@@ -398,6 +625,20 @@ function openProjectModal(project, triggerEl) {
 
   modalTags.innerHTML = project.tags.map((t) => `<span class="tag">${escHtml(t)}</span>`).join("");
   modalDetails.innerHTML = project.details.map((d) => `<li>${escHtml(d)}</li>`).join("");
+
+  if (modalVideoWrap && modalVideo) {
+    if (project.video) {
+      modalVideoWrap.hidden = false;
+      if (modalVideoLabel) modalVideoLabel.textContent = project.video.label;
+      modalVideo.poster = project.video.poster;
+      modalVideo.src = project.video.src;
+      modalVideo.load();
+    } else {
+      modalVideoWrap.hidden = true;
+      modalVideo.pause();
+      modalVideo.removeAttribute("src");
+    }
+  }
 
   if (modalLinks) {
     modalLinks.innerHTML = "";
@@ -442,7 +683,7 @@ const initialArea = urlParams.get("area") || urlParams.get("filter") || "all";
 setActiveFilter(initialArea);
 
 // ==========================================
-// COPY EMAIL BUTTON (Contacto sin fricción)
+// COPY EMAIL BUTTON
 // ==========================================
 const copyEmailBtn = document.getElementById("copyEmailBtn");
 const copyEmailLive = document.getElementById("copyEmailLive");
@@ -575,7 +816,6 @@ document.addEventListener("keydown", (e) => {
 // ==========================================
 // SCROLL PROGRESS, SCROLLSPY, REVEAL & COUNTERS
 // ==========================================
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const scrollProgress = document.getElementById("scrollProgress");
 const navSectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
 const trackedSections = navSectionLinks
